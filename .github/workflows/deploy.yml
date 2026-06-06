@@ -29,7 +29,7 @@ jobs:
       - name: Build Frontend
         run: |
           cd frontend
-          npm run build
+          npx vite build
         env:
           VITE_API_URL: https://website.iamjos.id/api
           VITE_PUBLIC_API_URL: https://website.iamjos.id/api/public
