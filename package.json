@@ -1,0 +1,18 @@
+{
+  "name": "cms-demo-backend",
+  "version": "1.0.0",
+  "description": "Demo backend server for WordPress-like CMS",
+  "main": "demo-backend.js",
+  "scripts": {
+    "start": "node demo-backend.js",
+    "dev": "node demo-backend.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "jsonwebtoken": "^9.0.2"
+  },
+  "keywords": ["cms", "demo", "backend", "api"],
+  "author": "CMS Development Team",
+  "license": "MIT"
+}

@@ -1,0 +1,2 @@
+@echo off
+"C:\Users\asus\AppData\Local\Microsoft\WinGet\Packages\PHP.PHP.8.3_Microsoft.Winget.Source_8wekyb3d8bbwe\php.exe" -d extension_dir="C:\Users\asus\AppData\Local\Microsoft\WinGet\Packages\PHP.PHP.8.3_Microsoft.Winget.Source_8wekyb3d8bbwe\ext" -d extension=openssl -d extension=fileinfo -d extension=sodium -d extension=pgsql -d extension=pdo_pgsql artisan %*

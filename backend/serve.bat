@@ -1,0 +1,3 @@
+@echo off
+echo Starting Laravel server with PostgreSQL support via artisan serve...
+"C:\Users\asus\AppData\Local\Microsoft\WinGet\Packages\PHP.PHP.8.3_Microsoft.Winget.Source_8wekyb3d8bbwe\php.exe" -c "f:\Antigravity\Projects\website-iamjos\backend\php.ini" artisan serve --host=127.0.0.1 --port=8000
