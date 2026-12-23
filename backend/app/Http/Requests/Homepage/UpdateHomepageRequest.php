@@ -57,6 +57,8 @@ class UpdateHomepageRequest extends FormRequest
             'sections_config'                         => ['nullable', 'array'],
             'sections_config.visibility'              => ['sometimes', 'array'],
             'sections_config.visibility.hero'         => ['sometimes', 'boolean'],
+            'sections_config.visibility.promo'        => ['sometimes', 'boolean'],
+            'sections_config.visibility.agenda'       => ['sometimes', 'boolean'],
             'sections_config.visibility.about'        => ['sometimes', 'boolean'],
             'sections_config.visibility.challenges'   => ['sometimes', 'boolean'],
             'sections_config.visibility.capabilities' => ['sometimes', 'boolean'],
@@ -66,6 +68,17 @@ class UpdateHomepageRequest extends FormRequest
             'sections_config.visibility.publications' => ['sometimes', 'boolean'],
             'sections_config.visibility.faq'          => ['sometimes', 'boolean'],
             'sections_config.visibility.demo'         => ['sometimes', 'boolean'],
+            'sections_config.layout'                  => ['sometimes', 'array'],
+            'sections_config.layout.frontpage_news_layout' => [
+                'sometimes',
+                'string',
+                'in:responsive_grid,editorial_magazine,asymmetric_grid,masonry_grid,horizontal_list,featured_hero,minimalist_archive,card_based,split_screen,magazine_discovery',
+            ],
+            'sections_config.layout.listing_news_layout' => [
+                'sometimes',
+                'string',
+                'in:responsive_grid,editorial_magazine,asymmetric_grid,masonry_grid,horizontal_list,featured_hero,minimalist_archive,card_based,split_screen,magazine_discovery',
+            ],
             'sections_config.id'                      => ['sometimes', 'array'],
             'sections_config.en'                      => ['sometimes', 'array'],
         ];

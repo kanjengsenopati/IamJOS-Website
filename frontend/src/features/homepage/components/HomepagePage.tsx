@@ -16,6 +16,7 @@ import { format } from 'date-fns'
 import { useHomepageConfig, useHomepageMutation } from '../hooks/useHomepage'
 import { HeroSection, HERO_VISUAL_DEFAULTS } from './HeroSection'
 import { HomepageSectionsEditor } from './HomepageSectionsEditor'
+import { NEWS_LAYOUT_OPTIONS } from '@/features/posts/components/NewsLayoutRenderer'
 import { ImageUploader } from '@/shared/components/ui/ImageUploader'
 import { PageBuilder } from '@/features/page-builder'
 import type { AppLang } from '@/i18n'
@@ -23,9 +24,12 @@ import type {
   HeroAnimationSpeed,
   HeroBgPreset,
   HeroTextAnimation,
+  HomepageAgendaSection,
   HomepageConfigData,
   HomepageLocaleSections,
+  HomepagePromoSection,
   HomepageSectionsConfig,
+  NewsLayoutMode,
 } from '@/shared/types'
 import type { PageBuilderLayout } from '@/features/page-builder/types'
 
@@ -763,6 +767,315 @@ export default function HomepagePage() {
                     )}
                   </div>
                 </div>
+
+                {/* Konten Dinamis Frontpage: 10 Opsi Layout Berita/Blog, Promo & Agenda */}
+                {sectionsConfig && (
+                  <div className="rounded-[24px] bg-white p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] space-y-6">
+                    <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <LayoutDashboard size={18} className="text-slate-500 shrink-0" />
+                        <h2
+                          className="text-[16px] font-semibold tracking-[-0.025em] text-slate-800 whitespace-nowrap truncate"
+                          title="Konten Dinamis Frontpage (Promo, 10 Layout Berita & Agenda)"
+                        >
+                          Konten Dinamis Frontpage (Promo, 10 Layout Berita &amp; Agenda)
+                        </h2>
+                      </div>
+                      <span className="shrink-0 whitespace-nowrap rounded-full bg-emerald-600/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[-0.015em] text-emerald-600">
+                        Prominent di Bawah Hero
+                      </span>
+                    </div>
+
+                    {/* 1. Pemilih 10 Opsi Layout Berita & Blog (Frontpage) */}
+                    <div className="space-y-3 rounded-2xl bg-slate-50 p-4">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <label className="text-[11px] font-bold uppercase tracking-[-0.015em] text-slate-600">
+                          10 Opsi Layout Berita &amp; Blog di Frontpage
+                        </label>
+                        <div className="flex items-center gap-2">
+                          <span className="text-[11px] font-bold uppercase tracking-[-0.015em] text-slate-600">
+                            Layout Halaman /blog &amp; /news:
+                          </span>
+                          <select
+                            value={
+                              sectionsConfig.layout?.listing_news_layout || 'horizontal_list'
+                            }
+                            onChange={(e) =>
+                              update('sections_config', {
+                                ...sectionsConfig,
+                                layout: {
+                                  ...sectionsConfig.layout,
+                                  listing_news_layout: e.target.value as NewsLayoutMode,
+                                },
+                              })
+                            }
+                            className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 focus:border-blue-600 focus:outline-none"
+                          >
+                            {NEWS_LAYOUT_OPTIONS.map((opt) => (
+                              <option key={opt.id} value={opt.id}>
+                                {opt.label}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
+                        {NEWS_LAYOUT_OPTIONS.map((opt) => {
+                          const currentLayout =
+                            sectionsConfig.layout?.frontpage_news_layout || 'editorial_magazine'
+                          const active = currentLayout === opt.id
+                          return (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              onClick={() =>
+                                update('sections_config', {
+                                  ...sectionsConfig,
+                                  layout: {
+                                    ...sectionsConfig.layout,
+                                    frontpage_news_layout: opt.id,
+                                  },
+                                })
+                              }
+                              className={`rounded-xl border p-2.5 text-left transition-all ${
+                                active
+                                  ? 'border-blue-600 bg-blue-600/5 ring-1 ring-blue-600'
+                                  : 'border-slate-200 bg-white hover:border-slate-300'
+                              }`}
+                            >
+                              <div
+                                className="text-[12px] font-semibold tracking-[-0.015em] text-slate-800 whitespace-nowrap truncate"
+                                title={opt.label}
+                              >
+                                {opt.label}
+                              </div>
+                              <div className="mt-0.5 text-[11px] font-medium leading-tight tracking-[-0.015em] text-slate-600">
+                                {opt.hint}
+                              </div>
+                            </button>
+                          )
+                        })}
+                      </div>
+                    </div>
+
+                    {/* 2. Editor Promo / Pengumuman Unggulan (Bilingual) */}
+                    {(() => {
+                      const promo: HomepagePromoSection = sectionsConfig[editLang]?.promo ?? {
+                        badge: editLang === 'en' ? 'Institutional Program' : 'Program Khusus',
+                        period_label:
+                          editLang === 'en'
+                            ? 'Open for 2026–2027 Cohort'
+                            : 'Terbuka untuk Periode 2026–2027',
+                        title:
+                          editLang === 'en'
+                            ? 'IamJOS v1.1 LTS Multi-Journal Migration & Onboarding Program'
+                            : 'Program Migrasi & Pendampingan Infrastruktur Multi-Jurnal IamJOS v1.1 LTS',
+                        description:
+                          editLang === 'en'
+                            ? 'Dedicated technical onboarding, OJS SQL migration assistance, and editorial workflow governance setup.'
+                            : 'Pendampingan teknis implementasi, migrasi data OJS SQL, dan penataan tata kelola alur editorial.',
+                        cta_label: editLang === 'en' ? 'Apply for Program' : 'Ajukan Program',
+                        cta_url: '#demonstration',
+                        image_id: null,
+                        image_url: null,
+                      }
+                      const updatePromo = (patch: Partial<HomepagePromoSection>) =>
+                        update('sections_config', {
+                          ...sectionsConfig,
+                          [editLang]: {
+                            ...sectionsConfig[editLang],
+                            promo: { ...promo, ...patch },
+                          },
+                        })
+
+                      return (
+                        <div className="space-y-4 rounded-2xl border border-slate-200/80 p-4">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-sm font-semibold text-slate-800">
+                              Blok Promo / Pengumuman Unggulan ({editLang.toUpperCase()})
+                            </span>
+                            <Toggle
+                              checked={sectionsConfig.visibility?.promo !== false}
+                              onChange={(v) =>
+                                update('sections_config', {
+                                  ...sectionsConfig,
+                                  visibility: { ...sectionsConfig.visibility, promo: v },
+                                })
+                              }
+                              label={
+                                sectionsConfig.visibility?.promo !== false
+                                  ? 'Tampil'
+                                  : 'Tersembunyi'
+                              }
+                            />
+                          </div>
+
+                          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            <div>
+                              <label className="label">Badge Promo</label>
+                              <input
+                                type="text"
+                                value={promo.badge}
+                                onChange={(e) => updatePromo({ badge: e.target.value })}
+                                className="input"
+                              />
+                            </div>
+                            <div>
+                              <label className="label">Label Periode / Keterangan</label>
+                              <input
+                                type="text"
+                                value={promo.period_label}
+                                onChange={(e) => updatePromo({ period_label: e.target.value })}
+                                className="input"
+                              />
+                            </div>
+                            <div className="sm:col-span-2">
+                              <label className="label">Judul Promo / Pengumuman</label>
+                              <input
+                                type="text"
+                                value={promo.title}
+                                onChange={(e) => updatePromo({ title: e.target.value })}
+                                className="input"
+                              />
+                            </div>
+                            <div className="sm:col-span-2">
+                              <label className="label">Deskripsi Singkat</label>
+                              <textarea
+                                rows={2}
+                                value={promo.description}
+                                onChange={(e) => updatePromo({ description: e.target.value })}
+                                className="input"
+                              />
+                            </div>
+                            <div>
+                              <label className="label">Label Tombol CTA</label>
+                              <input
+                                type="text"
+                                value={promo.cta_label}
+                                onChange={(e) => updatePromo({ cta_label: e.target.value })}
+                                className="input"
+                              />
+                            </div>
+                            <div>
+                              <label className="label">URL Tujuan CTA</label>
+                              <input
+                                type="text"
+                                value={promo.cta_url}
+                                onChange={(e) => updatePromo({ cta_url: e.target.value })}
+                                className="input"
+                              />
+                            </div>
+                            <div className="sm:col-span-2">
+                              <label className="label">Gambar Promo (Opsional)</label>
+                              <ImageUploader
+                                value={promo.image_id ?? null}
+                                fallbackUrl={promo.image_url ?? null}
+                                onChange={(id, item) =>
+                                  updatePromo({
+                                    image_id: id,
+                                    image_url:
+                                      item?.file_url ?? (id ? `/api/media/${id}/file` : ''),
+                                  })
+                                }
+                                helperText="Unggah visual promo atau pilih dari Pustaka Media"
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      )
+                    })()}
+
+                    {/* 3. Editor Agenda Mendatang (Bilingual) */}
+                    {(() => {
+                      const agenda: HomepageAgendaSection = sectionsConfig[editLang]?.agenda ?? {
+                        eyebrow:
+                          editLang === 'en' ? 'UPCOMING AGENDA' : 'AGENDA & KEGIATAN MENDATANG',
+                        title:
+                          editLang === 'en'
+                            ? 'Workshops, Clinics & Briefings'
+                            : 'Lokakarya, Klinik Editorial & Sesi Pengenalan',
+                        subtitle:
+                          editLang === 'en'
+                            ? 'Join structured institutional sessions covering architecture, metadata discipline, and editorial operations.'
+                            : 'Ikuti sesi terarah seputar arsitektur sistem, disiplin metadata ilmiah, dan tata kelola kantor editorial.',
+                        cta_text:
+                          editLang === 'en' ? 'View all events →' : 'Lihat semua agenda →',
+                      }
+                      const updateAgenda = (patch: Partial<HomepageAgendaSection>) =>
+                        update('sections_config', {
+                          ...sectionsConfig,
+                          [editLang]: {
+                            ...sectionsConfig[editLang],
+                            agenda: { ...agenda, ...patch },
+                          },
+                        })
+
+                      return (
+                        <div className="space-y-4 rounded-2xl border border-slate-200/80 p-4">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-sm font-semibold text-slate-800">
+                              Blok Agenda Mendatang ({editLang.toUpperCase()})
+                            </span>
+                            <Toggle
+                              checked={sectionsConfig.visibility?.agenda !== false}
+                              onChange={(v) =>
+                                update('sections_config', {
+                                  ...sectionsConfig,
+                                  visibility: { ...sectionsConfig.visibility, agenda: v },
+                                })
+                              }
+                              label={
+                                sectionsConfig.visibility?.agenda !== false
+                                  ? 'Tampil'
+                                  : 'Tersembunyi'
+                              }
+                            />
+                          </div>
+
+                          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            <div>
+                              <label className="label">Eyebrow Agenda</label>
+                              <input
+                                type="text"
+                                value={agenda.eyebrow}
+                                onChange={(e) => updateAgenda({ eyebrow: e.target.value })}
+                                className="input"
+                              />
+                            </div>
+                            <div>
+                              <label className="label">Teks Tautan Semua Agenda</label>
+                              <input
+                                type="text"
+                                value={agenda.cta_text}
+                                onChange={(e) => updateAgenda({ cta_text: e.target.value })}
+                                className="input"
+                              />
+                            </div>
+                            <div className="sm:col-span-2">
+                              <label className="label">Judul Section Agenda</label>
+                              <input
+                                type="text"
+                                value={agenda.title}
+                                onChange={(e) => updateAgenda({ title: e.target.value })}
+                                className="input"
+                              />
+                            </div>
+                            <div className="sm:col-span-2">
+                              <label className="label">Subjudul Agenda</label>
+                              <input
+                                type="text"
+                                value={agenda.subtitle}
+                                onChange={(e) => updateAgenda({ subtitle: e.target.value })}
+                                className="input"
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      )
+                    })()}
+                  </div>
+                )}
 
                 {/* Sections 2-8 Editor */}
                 {sectionsConfig && (

@@ -27,6 +27,8 @@ class IamjosContentSeeder extends Seeder
         return [
             'visibility' => [
                 'hero'         => true,
+                'promo'        => true,
+                'agenda'       => true,
                 'about'        => true,
                 'challenges'   => true,
                 'capabilities' => true,
@@ -36,6 +38,10 @@ class IamjosContentSeeder extends Seeder
                 'publications' => true,
                 'faq'          => true,
                 'demo'         => true,
+            ],
+            'layout' => [
+                'frontpage_news_layout' => 'editorial_magazine',
+                'listing_news_layout'   => 'horizontal_list',
             ],
             'id' => [
                 'hero' => [

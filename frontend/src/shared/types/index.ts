@@ -256,6 +256,17 @@ export interface MenuData {
 export type HeroBgPreset = 'dark_blueprint' | 'light_manuscript' | 'editorial_photo'
 export type HeroTextAnimation = 'none' | 'fade_up' | 'word_reveal' | 'typewriter' | 'blur_in'
 export type HeroAnimationSpeed = 'slow' | 'normal' | 'fast'
+export type NewsLayoutMode =
+  | 'responsive_grid'
+  | 'editorial_magazine'
+  | 'asymmetric_grid'
+  | 'masonry_grid'
+  | 'horizontal_list'
+  | 'featured_hero'
+  | 'minimalist_archive'
+  | 'card_based'
+  | 'split_screen'
+  | 'magazine_discovery'
 export type CapabilityStatus =
   | 'Verified (CMS Layer)'
   | 'Engine Scope (Pending Verification)'
@@ -263,6 +274,8 @@ export type CapabilityStatus =
 
 export interface HomepageSectionsVisibility {
   hero: boolean
+  promo?: boolean
+  agenda?: boolean
   about: boolean
   challenges: boolean
   capabilities: boolean
@@ -272,6 +285,24 @@ export interface HomepageSectionsVisibility {
   publications: boolean
   faq: boolean
   demo: boolean
+}
+
+export interface HomepagePromoSection {
+  badge: string
+  period_label: string
+  title: string
+  description: string
+  cta_label: string
+  cta_url: string
+  image_id?: number | null
+  image_url?: string | null
+}
+
+export interface HomepageAgendaSection {
+  eyebrow: string
+  title: string
+  subtitle: string
+  cta_text: string
 }
 
 export interface HomepageLocaleSections {
@@ -331,6 +362,8 @@ export interface HomepageLocaleSections {
     title: string
     cta_text: string
   }
+  promo?: HomepagePromoSection
+  agenda?: HomepageAgendaSection
   faq: {
     title: string
   }
@@ -350,6 +383,10 @@ export interface HomepageLocaleSections {
 
 export interface HomepageSectionsConfig {
   visibility: HomepageSectionsVisibility
+  layout?: {
+    frontpage_news_layout?: NewsLayoutMode
+    listing_news_layout?: NewsLayoutMode
+  }
   id: HomepageLocaleSections
   en: HomepageLocaleSections
 }

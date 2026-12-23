@@ -4,24 +4,28 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import {
   ArrowRight,
+  Calendar,
   CheckCircle2,
   ChevronDown,
   Layers,
   Loader2,
+  MapPin,
   ShieldCheck,
+  Sparkles,
   Workflow,
 } from 'lucide-react'
 import { publicApiClient } from '@/api/client'
 import { ENDPOINTS } from '@/api/endpoints'
 import { useHomepageConfig } from '@/features/homepage/hooks/useHomepage'
 import { HeroSection } from '@/features/homepage/components/HeroSection'
+import { NewsLayoutRenderer } from '@/features/posts/components/NewsLayoutRenderer'
 import { BlockRenderer } from '@/features/page-builder/components/BlockRenderer'
 import type { PageBuilderBlock } from '@/features/page-builder/types'
 import { LoadingSpinner } from '@/shared/components/ui/LoadingSpinner'
 import { useScrollReveal } from '@/shared/hooks/useScrollReveal'
 import { getCurrentLang, pickLocalized } from '@/i18n'
 import { getPublicPostPath } from '@/shared/utils/mediaUrl'
-import type { CapabilityStatus, FaqItem, PostData } from '@/shared/types'
+import type { CapabilityStatus, FaqItem, NewsLayoutMode, PostData } from '@/shared/types'
 
 function statusBadgeClasses(status: CapabilityStatus) {
   if (status === 'Verified (CMS Layer)') {
@@ -48,7 +52,7 @@ export default function HomePage() {
     queryFn: () =>
       publicApiClient
         .get<{ success: boolean; data: { data: PostData[] } }>(ENDPOINTS.PUBLIC.POSTS, {
-          params: { per_page: 6 },
+          params: { per_page: 12 },
         })
         .then((res) => res.data.data)
         .catch(() => ({ data: [] as PostData[] })),
@@ -66,11 +70,50 @@ export default function HomePage() {
   const sections =
     homepageConfig?.sections_config?.[lang] ?? homepageConfig?.sections_config?.id ?? null
   const visibility = homepageConfig?.sections_config?.visibility
+  const frontpageNewsLayout: NewsLayoutMode =
+    homepageConfig?.sections_config?.layout?.frontpage_news_layout || 'editorial_magazine'
+
+  const allPosts = posts?.data ?? []
+  const editorialPosts = allPosts.filter((p) => p.type === 'blog' || p.type === 'news')
+  const eventPosts = allPosts.filter((p) => p.type === 'event')
+
+  const promoData = sections?.promo ?? {
+    badge: lang === 'en' ? 'Institutional Program' : 'Program Khusus',
+    period_label: lang === 'en' ? 'Open for 2026–2027 Cohort' : 'Terbuka untuk Periode 2026–2027',
+    title:
+      lang === 'en'
+        ? 'IamJOS v1.1 LTS Multi-Journal Migration & Onboarding Program'
+        : 'Program Migrasi & Pendampingan Infrastruktur Multi-Jurnal IamJOS v1.1 LTS',
+    description:
+      lang === 'en'
+        ? 'Dedicated technical onboarding, OJS SQL migration assistance, and editorial workflow governance setup for universities and research publishers.'
+        : 'Pendampingan teknis implementasi, migrasi data OJS SQL, dan penataan tata kelola alur editorial untuk universitas dan lembaga riset.',
+    cta_label: lang === 'en' ? 'Apply for Program' : 'Ajukan Program',
+    cta_url: '#demonstration',
+    image_id: null,
+    image_url: null,
+  }
+
+  const agendaData = sections?.agenda ?? {
+    eyebrow: lang === 'en' ? 'UPCOMING AGENDA' : 'AGENDA & KEGIATAN MENDATANG',
+    title: lang === 'en' ? 'Workshops, Clinics & Briefings' : 'Lokakarya, Klinik Editorial & Sesi Pengenalan',
+    subtitle:
+      lang === 'en'
+        ? 'Join structured institutional sessions covering architecture, metadata discipline, and editorial operations.'
+        : 'Ikuti sesi terarah seputar arsitektur sistem, disiplin metadata ilmiah, dan tata kelola kantor editorial.',
+    cta_text: lang === 'en' ? 'View all events →' : 'Lihat semua agenda →',
+  }
 
   const isVisible = (key: keyof NonNullable<typeof visibility>) =>
     visibility ? visibility[key] !== false : true
 
-  useScrollReveal(pageContainerRef, [lang, homepageConfig?.updated_at, posts?.data?.length, faqs?.length])
+  useScrollReveal(pageContainerRef, [
+    lang,
+    homepageConfig?.updated_at,
+    allPosts.length,
+    faqs?.length,
+    frontpageNewsLayout,
+  ])
 
   const defaultRole = sections?.demo?.roles?.[0] ?? ''
   const [demoForm, setDemoForm] = useState({
@@ -147,6 +190,204 @@ export default function HomePage() {
     <div ref={pageContainerRef} className="bg-[#F6F7F5] text-[#101D35]">
       {/* 1. HERO / BRAND STATEMENT */}
       {isVisible('hero') && <HeroSection config={homepageConfig} lang={lang} />}
+
+      {/* 1B. DYNAMIC SPOTLIGHT: PROMO BANNER + NEWS/BLOG (10 LAYOUTS) + UPCOMING AGENDA */}
+      {(isVisible('promo') || isVisible('publications') || isVisible('agenda')) && (
+        <section className="border-b border-[#A7B5C4]/40 bg-[#F6F7F5] py-14 sm:py-16">
+          <div className="mx-auto max-w-7xl px-5 space-y-14">
+            {/* A. Prominent Promo / Highlight Banner */}
+            {isVisible('promo') && promoData.title && (
+              <div className="iamjos-reveal-slide relative overflow-hidden border border-[#B49A68]/50 bg-[#101D35] text-[#F6F7F5] shadow-[0_14px_34px_-12px_rgba(16,29,53,0.32)]">
+                <div className="absolute top-0 left-0 h-[3px] w-full bg-gradient-to-r from-[#B49A68] via-[#3C7892] to-transparent" />
+                <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+                  {(promoData.image_id || promoData.image_url) && (
+                    <div className="lg:col-span-4 h-48 lg:h-auto overflow-hidden bg-[#0B1528]">
+                      <img
+                        src={
+                          promoData.image_id && promoData.image_id > 0
+                            ? `/api/media/${promoData.image_id}/file`
+                            : promoData.image_url || ''
+                        }
+                        alt={promoData.title}
+                        className="h-full w-full object-cover"
+                        loading="lazy"
+                      />
+                    </div>
+                  )}
+                  <div
+                    className={`${
+                      promoData.image_id || promoData.image_url ? 'lg:col-span-8' : 'lg:col-span-12'
+                    } flex flex-col md:flex-row md:items-center justify-between gap-6 p-6 sm:p-8`}
+                  >
+                    <div className="min-w-0 space-y-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        {promoData.badge && (
+                          <span className="inline-flex items-center gap-1 bg-[#B49A68] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[-0.015em] text-[#101D35]">
+                            <Sparkles className="w-3 h-3" />
+                            {promoData.badge}
+                          </span>
+                        )}
+                        {promoData.period_label && (
+                          <span className="text-xs font-semibold tracking-[-0.015em] text-[#B49A68]">
+                            {promoData.period_label}
+                          </span>
+                        )}
+                      </div>
+                      <h2 className="font-serif text-xl sm:text-2xl font-medium leading-snug tracking-[-0.02em] text-[#F6F7F5]">
+                        {promoData.title}
+                      </h2>
+                      {promoData.description && (
+                        <p className="text-xs sm:text-sm leading-relaxed text-slate-200 max-w-3xl">
+                          {promoData.description}
+                        </p>
+                      )}
+                    </div>
+
+                    {promoData.cta_label && (
+                      <a
+                        href={promoData.cta_url || '#demonstration'}
+                        className="shrink-0 inline-flex items-center justify-center gap-2 border border-[#F6F7F5] bg-[#F6F7F5] px-5 py-2.5 text-xs font-bold uppercase tracking-[-0.015em] text-[#101D35] hover:border-[#B49A68] hover:bg-[#B49A68] transition-colors self-start md:self-center whitespace-nowrap"
+                      >
+                        <span>{promoData.cta_label}</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* B. Dynamic News & Blog Showcase (Powered by 10 Admin-Selectable Layouts) */}
+            {isVisible('publications') && editorialPosts.length > 0 && (
+              <div>
+                {frontpageNewsLayout !== 'split_screen' && (
+                  <div className="flex flex-wrap items-end justify-between gap-4 mb-7 iamjos-reveal-slide">
+                    <div>
+                      <p className="text-[11px] font-bold uppercase tracking-[-0.015em] text-[#3C7892] mb-1">
+                        {sections?.publications?.eyebrow ||
+                          (lang === 'en' ? 'NEWS & EDITORIAL INSIGHTS' : 'BERITA & WAWASAN EDITORIAL')}
+                      </p>
+                      <h2 className="font-serif text-3xl font-medium leading-tight tracking-[-0.02em] text-[#101D35]">
+                        {sections?.publications?.title ||
+                          (lang === 'en' ? 'Latest Notes & Announcements' : 'Catatan & Pembaruan Terbaru')}
+                      </h2>
+                    </div>
+                    <div className="flex items-center gap-4 text-xs sm:text-sm font-semibold">
+                      <Link
+                        to="/news"
+                        className="text-slate-700 hover:text-[#3C7892] transition-colors whitespace-nowrap"
+                      >
+                        {lang === 'en' ? 'All News' : 'Semua Berita'}
+                      </Link>
+                      <span className="text-[#A7B5C4]">·</span>
+                      <Link
+                        to="/blog"
+                        className="inline-flex items-center gap-1 text-[#3C7892] hover:text-[#101D35] transition-colors whitespace-nowrap"
+                      >
+                        <span>{sections?.publications?.cta_text || t('posts.readMore')}</span>
+                      </Link>
+                    </div>
+                  </div>
+                )}
+
+                <NewsLayoutRenderer
+                  posts={frontpageNewsLayout === 'magazine_discovery' ? allPosts : editorialPosts}
+                  layout={frontpageNewsLayout}
+                  lang={lang}
+                  sectionEyebrow={sections?.publications?.eyebrow}
+                  sectionTitle={sections?.publications?.title}
+                  viewAllUrl="/blog"
+                  viewAllLabel={sections?.publications?.cta_text}
+                />
+              </div>
+            )}
+
+            {/* C. Upcoming Agenda / Events Spotlight */}
+            {isVisible('agenda') && eventPosts.length > 0 && (
+              <div className="border-t border-[#A7B5C4]/40 pt-10">
+                <div className="flex flex-wrap items-end justify-between gap-4 mb-7 iamjos-reveal-slide">
+                  <div className="max-w-2xl">
+                    <p className="text-[11px] font-bold uppercase tracking-[-0.015em] text-[#3C7892] mb-1">
+                      {agendaData.eyebrow}
+                    </p>
+                    <h2 className="font-serif text-2xl sm:text-3xl font-medium leading-tight tracking-[-0.02em] text-[#101D35]">
+                      {agendaData.title}
+                    </h2>
+                    {agendaData.subtitle && (
+                      <p className="text-xs sm:text-sm text-slate-700 mt-1">{agendaData.subtitle}</p>
+                    )}
+                  </div>
+                  <Link
+                    to="/events"
+                    className="text-sm font-semibold text-[#3C7892] hover:text-[#101D35] transition-colors whitespace-nowrap"
+                  >
+                    {agendaData.cta_text}
+                  </Link>
+                </div>
+
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                  {eventPosts.slice(0, 4).map((ev, idx) => {
+                    const dtObj = new Date(ev.event_start_date || ev.published_at || ev.created_at)
+                    const day = Number.isNaN(dtObj.getTime())
+                      ? '--'
+                      : String(dtObj.getDate()).padStart(2, '0')
+                    const month = Number.isNaN(dtObj.getTime())
+                      ? 'TBD'
+                      : new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : 'id-ID', {
+                          month: 'short',
+                        })
+                          .format(dtObj)
+                          .toUpperCase()
+                    const year = Number.isNaN(dtObj.getTime()) ? '' : String(dtObj.getFullYear())
+
+                    return (
+                      <Link
+                        key={ev.id}
+                        to={getPublicPostPath(ev.type, ev.slug)}
+                        className="group iamjos-card-premium iamjos-reveal flex items-stretch gap-4 bg-white p-5"
+                        style={{ transitionDelay: `${idx * 75}ms` }}
+                      >
+                        <div className="w-16 shrink-0 border border-[#101D35] bg-[#101D35] text-[#F6F7F5] flex flex-col items-center justify-center py-2 leading-none">
+                          <span className="font-serif text-2xl font-semibold tabular-nums">{day}</span>
+                          <span className="text-[10px] font-bold uppercase text-[#B49A68] mt-1">
+                            {month}
+                          </span>
+                          {year && <span className="text-[10px] text-slate-300 mt-0.5">{year}</span>}
+                        </div>
+
+                        <div className="min-w-0 flex-1 flex flex-col justify-between">
+                          <div>
+                            <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-[-0.015em] text-[#3C7892] mb-1">
+                              <span className="inline-flex items-center gap-1">
+                                <Calendar className="w-3 h-3" />
+                                {lang === 'en' ? 'Event' : 'Agenda'}
+                              </span>
+                              {ev.event_location && (
+                                <span className="inline-flex items-center gap-1 text-slate-600 font-medium normal-case truncate">
+                                  · <MapPin className="w-3 h-3 text-[#B49A68] shrink-0" />
+                                  <span className="truncate">{ev.event_location}</span>
+                                </span>
+                              )}
+                            </div>
+                            <h3 className="font-serif text-lg font-medium leading-snug text-[#101D35] group-hover:text-[#3C7892] transition-colors line-clamp-2 mb-1.5">
+                              {ev.title}
+                            </h3>
+                            {(ev.excerpt || ev.meta_description) && (
+                              <p className="text-xs text-slate-700 line-clamp-2">
+                                {ev.excerpt || ev.meta_description}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      </Link>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* 2. ABOUT */}
       {isVisible('about') && sections?.about && (
@@ -403,8 +644,8 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* 7. WHY IAMJOS + LATEST CMS PUBLICATIONS + FAQS */}
-      {(isVisible('why') || isVisible('publications') || isVisible('faq')) && (
+      {/* 7. WHY IAMJOS + FAQS */}
+      {(isVisible('why') || isVisible('faq')) && (
         <section className="border-b border-[#A7B5C4]/40 py-20">
           <div className="mx-auto max-w-7xl px-5">
             {isVisible('why') && sections?.why && (
@@ -433,58 +674,6 @@ export default function HomePage() {
                   ))}
                 </div>
               </>
-            )}
-
-            {/* Dynamic Published Updates from CMS */}
-            {isVisible('publications') && posts?.data && posts.data.length > 0 && (
-              <div className="border-t border-[#A7B5C4]/40 pt-14">
-                <div className="flex items-center justify-between gap-4 mb-8 iamjos-reveal-slide">
-                  <div>
-                    {sections?.publications?.eyebrow && (
-                      <p className="text-[11px] font-bold uppercase tracking-[-0.015em] text-slate-600 mb-1">
-                        {sections.publications.eyebrow}
-                      </p>
-                    )}
-                    <h3 className="font-serif text-2xl font-medium text-[#101D35]">
-                      {sections?.publications?.title || ''}
-                    </h3>
-                  </div>
-                  <Link
-                    to="/blog"
-                    className="text-sm font-semibold text-[#3C7892] hover:text-[#101D35] transition-colors whitespace-nowrap"
-                  >
-                    {sections?.publications?.cta_text || t('posts.readMore')}
-                  </Link>
-                </div>
-                <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-                  {posts.data.slice(0, 3).map((post: PostData, idx: number) => (
-                    <Link
-                      key={post.id}
-                      to={getPublicPostPath(post.type, post.slug)}
-                      className="group iamjos-card-premium iamjos-reveal bg-white p-6"
-                      style={{ transitionDelay: `${idx * 75}ms` }}
-                    >
-                      <div className="flex items-center justify-between gap-2 text-xs text-slate-600 mb-3">
-                        <span className="font-semibold uppercase tracking-[-0.015em] text-[#3C7892]">
-                          {post.type}
-                        </span>
-                        <span>
-                          {new Date(post.published_at || post.created_at).toLocaleDateString(
-                            lang === 'en' ? 'en-US' : 'id-ID',
-                            { year: 'numeric', month: 'short', day: 'numeric' },
-                          )}
-                        </span>
-                      </div>
-                      <h4 className="text-base font-semibold text-[#101D35] group-hover:text-[#3C7892] transition-colors line-clamp-2 mb-2">
-                        {post.title}
-                      </h4>
-                      <p className="text-sm text-slate-700 line-clamp-2">
-                        {post.excerpt || post.meta_description || t('posts.readMore')}
-                      </p>
-                    </Link>
-                  ))}
-                </div>
-              </div>
             )}
 
             {/* Dynamic FAQs — 2 Columns (30:70) Sticky Intro + Single-Open Vertical Accordion */}
