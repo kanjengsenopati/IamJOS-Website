@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             RolesAndPermissionsSeeder::class,
             IamjosContentSeeder::class,
             VersioningDocsSeeder::class,
+            PostThumbnailsSeeder::class,
         ]);
     }
 }

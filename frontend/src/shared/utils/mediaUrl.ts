@@ -40,6 +40,26 @@ export function resolveMediaUrl(
 }
 
 /**
+ * Default premium editorial thumbnail fallbacks per post type so no card ever renders blank.
+ */
+export const DEFAULT_POST_THUMBNAILS: Record<PostType, string> = {
+  blog: '/storage/posts/blog-journal-infrastructure.jpg',
+  news: '/storage/posts/news-scientific-minimalism.jpg',
+  event: '/storage/posts/event-architecture-session.jpg',
+}
+
+/**
+ * Resolve a post thumbnail URL with guaranteed non-blank fallback by post type.
+ */
+export function getPostThumbnailUrl(
+  media?: MediaLike | null,
+  type: PostType = 'blog',
+  preferredSize?: '300' | '800',
+): string {
+  return resolveMediaUrl(media, preferredSize) || DEFAULT_POST_THUMBNAILS[type]
+}
+
+/**
  * Build standardized public post detail path: /blog/:slug, /news/:slug, /events/:slug
  */
 export function getPublicPostPath(type: PostType, slug: string): string {

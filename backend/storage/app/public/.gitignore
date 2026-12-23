@@ -2,3 +2,6 @@
 !.gitignore
 !docs/
 !docs/*.png
+!posts/
+!posts/*.jpg
+!posts/*.png
