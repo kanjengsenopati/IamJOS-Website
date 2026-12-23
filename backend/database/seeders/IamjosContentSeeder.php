@@ -709,6 +709,8 @@ class IamjosContentSeeder extends Seeder
                 ['label' => 'Blog', 'url' => '/blog', 'sort_order' => 3],
                 ['label' => 'Berita', 'url' => '/news', 'sort_order' => 4],
                 ['label' => 'Agenda', 'url' => '/events', 'sort_order' => 5],
+                ['label' => 'Docs', 'url' => '/docs', 'sort_order' => 6],
+                ['label' => 'Releases', 'url' => '/releases', 'sort_order' => 7],
             ];
             foreach ($headerItems as $item) {
                 MenuItem::create(array_merge($item, ['menu_id' => $headerMenu->id]));
@@ -723,6 +725,8 @@ class IamjosContentSeeder extends Seeder
                 ['label' => 'Arsitektur & Tata Kelola', 'url' => '/page/arsitektur-dan-tata-kelola', 'sort_order' => 1],
                 ['label' => 'Ekosistem Penerbitan', 'url' => '/page/ekosistem-penerbitan-ilmiah', 'sort_order' => 2],
                 ['label' => 'Kontak & Demonstrasi', 'url' => '/page/kontak-dan-demonstrasi', 'sort_order' => 3],
+                ['label' => 'Dokumentasi (Docs)', 'url' => '/docs', 'sort_order' => 4],
+                ['label' => 'Catatan Rilis (Releases)', 'url' => '/releases', 'sort_order' => 5],
             ];
             foreach ($footerItems as $item) {
                 MenuItem::create(array_merge($item, ['menu_id' => $footerMenu->id]));
