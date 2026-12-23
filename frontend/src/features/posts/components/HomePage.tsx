@@ -153,7 +153,7 @@ export default function HomePage() {
         <section id="about" className="border-b border-[#A7B5C4]/40 bg-white py-20">
           <div className="mx-auto max-w-7xl px-5">
             <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-              <div className="lg:col-span-4">
+              <div className="lg:col-span-4 iamjos-reveal-slide">
                 {sections.about.eyebrow && (
                   <p className="text-[11px] font-bold uppercase tracking-[-0.015em] text-[#3C7892] mb-2">
                     {sections.about.eyebrow}
@@ -163,7 +163,10 @@ export default function HomePage() {
                   {sections.about.title}
                 </h2>
               </div>
-              <div className="lg:col-span-8 space-y-5 text-base leading-relaxed tracking-[-0.015em] text-slate-700">
+              <div
+                className="lg:col-span-8 space-y-5 text-base leading-relaxed tracking-[-0.015em] text-slate-700 iamjos-reveal"
+                style={{ transitionDelay: '90ms' }}
+              >
                 {sections.about.paragraphs.map((paragraph, index) => (
                   <p key={index}>{paragraph}</p>
                 ))}
@@ -177,7 +180,7 @@ export default function HomePage() {
       {isVisible('challenges') && sections?.challenges && (
         <section className="border-b border-[#A7B5C4]/40 py-20">
           <div className="mx-auto max-w-7xl px-5">
-            <div className="mb-12 max-w-4xl">
+            <div className="mb-12 max-w-4xl iamjos-reveal-slide">
               {sections.challenges.eyebrow && (
                 <p className="text-[11px] font-bold uppercase tracking-[-0.015em] text-[#3C7892] mb-2">
                   {sections.challenges.eyebrow}
@@ -218,7 +221,7 @@ export default function HomePage() {
         <section id="capabilities" className="border-b border-[#A7B5C4]/40 bg-white py-20">
           <div className="mx-auto max-w-7xl px-5">
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
-              <div className="max-w-4xl">
+              <div className="max-w-4xl iamjos-reveal-slide">
                 {sections.capabilities.eyebrow && (
                   <p className="text-[11px] font-bold uppercase tracking-[-0.015em] text-[#3C7892] mb-2">
                     {sections.capabilities.eyebrow}
@@ -229,7 +232,10 @@ export default function HomePage() {
                 </h2>
               </div>
               {sections.capabilities.note && (
-                <p className="max-w-md text-xs leading-relaxed tracking-[-0.015em] text-slate-600 border-l-2 border-[#B49A68] pl-3">
+                <p
+                  className="max-w-md text-xs leading-relaxed tracking-[-0.015em] text-slate-600 border-l-2 border-[#B49A68] pl-3 iamjos-reveal"
+                  style={{ transitionDelay: '100ms' }}
+                >
                   {sections.capabilities.note}
                 </p>
               )}
@@ -280,7 +286,7 @@ export default function HomePage() {
         <section id="architecture" className="border-b border-[#A7B5C4]/40 py-20">
           <div className="mx-auto max-w-7xl px-5">
             <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center">
-              <div className="lg:col-span-6">
+              <div className="lg:col-span-6 iamjos-reveal-slide">
                 {sections.architecture.eyebrow && (
                   <p className="text-[11px] font-bold uppercase tracking-[-0.015em] text-[#3C7892] mb-2">
                     {sections.architecture.eyebrow}
@@ -370,7 +376,7 @@ export default function HomePage() {
       {isVisible('ecosystem') && sections?.ecosystem && (
         <section id="ecosystem" className="border-b border-[#A7B5C4]/40 bg-white py-20">
           <div className="mx-auto max-w-7xl px-5">
-            <div className="mb-12 max-w-4xl">
+            <div className="mb-12 max-w-4xl iamjos-reveal-slide">
               {sections.ecosystem.eyebrow && (
                 <p className="text-[11px] font-bold uppercase tracking-[-0.015em] text-[#3C7892] mb-2">
                   {sections.ecosystem.eyebrow}
@@ -403,7 +409,7 @@ export default function HomePage() {
           <div className="mx-auto max-w-7xl px-5">
             {isVisible('why') && sections?.why && (
               <>
-                <div className="mb-12 max-w-4xl">
+                <div className="mb-12 max-w-4xl iamjos-reveal-slide">
                   {sections.why.eyebrow && (
                     <p className="text-[11px] font-bold uppercase tracking-[-0.015em] text-[#3C7892] mb-2">
                       {sections.why.eyebrow}
@@ -432,7 +438,7 @@ export default function HomePage() {
             {/* Dynamic Published Updates from CMS */}
             {isVisible('publications') && posts?.data && posts.data.length > 0 && (
               <div className="border-t border-[#A7B5C4]/40 pt-14">
-                <div className="flex items-center justify-between gap-4 mb-8">
+                <div className="flex items-center justify-between gap-4 mb-8 iamjos-reveal-slide">
                   <div>
                     {sections?.publications?.eyebrow && (
                       <p className="text-[11px] font-bold uppercase tracking-[-0.015em] text-slate-600 mb-1">
@@ -486,7 +492,7 @@ export default function HomePage() {
               <div className="border-t border-[#A7B5C4]/40 pt-14 mt-14">
                 <div className="grid grid-cols-1 gap-10 lg:grid-cols-[30%_1fr] lg:items-start">
                   {/* Left Column (30%): Sticky Editorial Intro */}
-                  <div className="lg:sticky lg:top-24 space-y-3">
+                  <div className="lg:sticky lg:top-24 space-y-3 iamjos-reveal-slide">
                     <p className="text-[11px] font-bold uppercase tracking-[-0.015em] text-[#3C7892]">
                       {lang === 'en' ? 'FAQ / GENERAL INFORMATION' : 'FAQ / INFORMASI UMUM'}
                     </p>
@@ -583,7 +589,7 @@ export default function HomePage() {
         <section id="demonstration" className="bg-white py-20">
           <div className="mx-auto max-w-7xl px-5">
             <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
-              <div className="lg:col-span-5">
+              <div className="lg:col-span-5 iamjos-reveal-slide">
                 {sections.demo.eyebrow && (
                   <p className="text-[11px] font-bold uppercase tracking-[-0.015em] text-[#3C7892] mb-2">
                     {sections.demo.eyebrow}

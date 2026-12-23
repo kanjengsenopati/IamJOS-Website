@@ -341,13 +341,22 @@ export default function HomepagePage() {
                     </div>
                   </div>
 
-                  {/* Live Preview Mini */}
-                  <div className="space-y-2">
+                  {/* Sticky Live Preview Mini */}
+                  <div className="sticky top-0 z-20 -mx-6 px-6 pt-3 pb-4 bg-white/95 backdrop-blur-md border-b border-slate-100 space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[-0.015em] text-slate-600">
-                        <Eye size={14} className="text-slate-500" />
-                        Live Preview Hero ({editLang.toUpperCase()})
-                      </span>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[-0.015em] text-slate-600">
+                          <Eye size={14} className="text-slate-500" />
+                          Live Preview Hero ({editLang.toUpperCase()})
+                        </span>
+                        <span className="rounded-full bg-blue-600/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[-0.015em] text-blue-600">
+                          {HERO_ANIMATION_PRESETS.find(
+                            (a) =>
+                              a.id ===
+                              (form.hero_text_animation || HERO_VISUAL_DEFAULTS.hero_text_animation),
+                          )?.label ?? 'Editorial Fade-Up'}
+                        </span>
+                      </div>
                       <button
                         type="button"
                         onClick={() => setAnimReplayKey((k) => k + 1)}

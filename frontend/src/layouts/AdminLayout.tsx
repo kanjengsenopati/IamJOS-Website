@@ -8,7 +8,7 @@ export default function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#F6F7F5] text-[#101D35] antialiased">
+    <div className="fixed inset-0 flex h-[100dvh] w-screen overflow-hidden bg-[#F6F7F5] text-[#101D35] antialiased">
       {/* Skip to main content (accessibility) */}
       <a
         href="#main-content"
@@ -21,11 +21,11 @@ export default function AdminLayout() {
       <AdminSidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
       {/* Main content */}
-      <div className="flex flex-1 flex-col overflow-hidden">
+      <div className="flex flex-1 flex-col min-w-0 min-h-0 overflow-hidden">
         <AdminHeader onMenuClick={() => setSidebarOpen(!sidebarOpen)} />
         <main
           id="main-content"
-          className="flex-1 overflow-y-auto p-6 scrollbar-thin"
+          className="flex-1 min-h-0 overflow-y-auto p-6 scrollbar-thin"
         >
           <Outlet />
         </main>

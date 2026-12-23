@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { ArrowRight } from 'lucide-react'
 import type { AppLang } from '@/i18n'
 import type {
@@ -86,32 +86,78 @@ export function HeroSection({
     config?.hero_text_animation_speed || HERO_VISUAL_DEFAULTS.hero_text_animation_speed
   const speed = SPEED_CONFIG[animationSpeed]
 
-  const [typedLength, setTypedLength] = useState(title.length)
+  const sectionRef = useRef<HTMLElement | null>(null)
+  const [typedLength, setTypedLength] = useState(0)
+  const [viewportReplayKey, setViewportReplayKey] = useState(0)
 
+  // Replay non-typewriter hero animations cleanly when public Hero re-enters viewport
   useEffect(() => {
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (compact || textAnimation === 'none' || textAnimation === 'typewriter') return
+    const el = sectionRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
 
-    if (textAnimation !== 'typewriter' || prefersReduced) {
+    let wasHidden = false
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) {
+          wasHidden = true
+        } else if (wasHidden) {
+          wasHidden = false
+          setViewportReplayKey((k) => k + 1)
+        }
+      },
+      { threshold: 0.25 },
+    )
+
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [compact, textAnimation])
+
+  // Smooth looping Academic Typewriter (independent of OS prefers-reduced-motion)
+  useEffect(() => {
+    if (textAnimation !== 'typewriter' || !title) {
       setTypedLength(title.length)
       return
     }
 
-    setTypedLength(0)
-    let idx = 0
-    const timer = window.setInterval(() => {
-      idx += 1
-      setTypedLength(idx)
-      if (idx >= title.length) {
-        window.clearInterval(timer)
-      }
-    }, speed.charMs)
+    let cancelled = false
+    let intervalId: number | undefined
+    let pauseTimerId: number | undefined
+    let restartTimerId: number | undefined
 
-    return () => window.clearInterval(timer)
+    const runCycle = () => {
+      if (cancelled) return
+      setTypedLength(0)
+      let idx = 0
+      intervalId = window.setInterval(() => {
+        if (cancelled) {
+          if (intervalId) window.clearInterval(intervalId)
+          return
+        }
+        idx += 1
+        setTypedLength(idx)
+        if (idx >= title.length) {
+          if (intervalId) window.clearInterval(intervalId)
+          pauseTimerId = window.setTimeout(() => {
+            if (cancelled) return
+            setTypedLength(0)
+            restartTimerId = window.setTimeout(runCycle, 320)
+          }, 2800)
+        }
+      }, speed.charMs)
+    }
+
+    runCycle()
+
+    return () => {
+      cancelled = true
+      if (intervalId) window.clearInterval(intervalId)
+      if (pauseTimerId) window.clearTimeout(pauseTimerId)
+      if (restartTimerId) window.clearTimeout(restartTimerId)
+    }
   }, [textAnimation, speed.charMs, title, animationKey])
 
-  const animInstanceKey = `${textAnimation}-${animationSpeed}-${lang}-${animationKey}`
+  const animInstanceKey = `${textAnimation}-${animationSpeed}-${lang}-${animationKey}-${viewportReplayKey}`
   const titleWords = title.split(/\s+/).filter(Boolean)
 
   const getAnimClass = (mode: 'fade_up' | 'blur_in') =>
@@ -170,6 +216,7 @@ export function HeroSection({
 
   return (
     <section
+      ref={sectionRef}
       className={`relative overflow-hidden border-b border-[#A7B5C4]/40 ${
         compact ? 'rounded-[20px] border' : ''
       }`}
@@ -317,10 +364,15 @@ export function HeroSection({
                   </span>
                 ))
               ) : textAnimation === 'typewriter' ? (
-                <>
-                  <span>{title.slice(0, typedLength)}</span>
-                  <span className="iamjos-tw-cursor" aria-hidden="true" />
-                </>
+                <span className="relative inline-block">
+                  <span className="invisible select-none" aria-hidden="true">
+                    {title}
+                  </span>
+                  <span className="absolute inset-0">
+                    <span>{title.slice(0, typedLength)}</span>
+                    <span className="iamjos-tw-cursor" aria-hidden="true" />
+                  </span>
+                </span>
               ) : (
                 title
               )}
