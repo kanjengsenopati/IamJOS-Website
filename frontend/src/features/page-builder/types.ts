@@ -186,7 +186,7 @@ export interface BlockTemplate {
 
 export interface BlockConfigField {
   key: string;
-  type: 'text' | 'textarea' | 'select' | 'number' | 'media' | 'rich-text' | 'url';
+  type: 'text' | 'textarea' | 'select' | 'number' | 'media' | 'media-multi' | 'rich-text' | 'url';
   label: string;
   placeholder?: string;
   options?: Array<{ value: string; label: string }>;

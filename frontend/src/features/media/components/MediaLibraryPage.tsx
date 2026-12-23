@@ -45,13 +45,13 @@ export default function MediaLibraryPage() {
   }
 
   const handleDelete = (id: number, name: string) => {
-    if (!window.confirm(`Are you sure you want to delete "${name}"?`)) return
+    if (!window.confirm(`Apakah Anda yakin ingin menghapus "${name}"?`)) return
     deleteMedia.mutate(id)
   }
 
   const copyToClipboard = (url: string) => {
     navigator.clipboard.writeText(url)
-    toast.success('File URL copied to clipboard')
+    toast.success('URL berkas disalin ke papan klip')
   }
 
   // ── Helpers ─────────────────────────────────────────────────────────────────
@@ -75,16 +75,16 @@ export default function MediaLibraryPage() {
         {/* Header */}
         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <Text.H1>Media Library</Text.H1>
+            <Text.H1>Pustaka Media</Text.H1>
             <Text.Body className="mt-1">
-              Upload, organize, and use media files across your pages and posts.
+              Unggah, kelola, dan gunakan berkas media di seluruh halaman dan artikel.
             </Text.Body>
           </div>
 
           {/* Upload Button */}
-          <label className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-primary-700 focus-within:ring-2 focus-within:ring-primary-500">
+          <label className="inline-flex cursor-pointer items-center justify-center gap-2 border border-[#101D35] bg-[#101D35] px-4 py-2.5 text-sm font-semibold text-[#F6F7F5] transition-colors hover:bg-[#3C7892] hover:border-[#3C7892]">
             <Upload size={16} strokeWidth={2} />
-            <span>Upload New File</span>
+            <span>Unggah Berkas Baru</span>
             <input
               type="file"
               accept="image/jpeg,image/png,image/webp,image/svg+xml,application/pdf"
@@ -104,7 +104,7 @@ export default function MediaLibraryPage() {
             />
             <input
               type="search"
-              placeholder="Search by filename…"
+              placeholder="Cari berdasarkan nama berkas…"
               value={rawSearch}
               onChange={(e) => setRawSearch(e.target.value)}
               className="w-full rounded-[24px] border border-neutral-200 bg-white py-2.5 pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
@@ -123,7 +123,7 @@ export default function MediaLibraryPage() {
                     : 'text-slate-600 hover:bg-neutral-100'
                 }`}
               >
-                {type === 'all' ? 'All Files' : type === 'image' ? 'Images' : 'Documents'}
+                {type === 'all' ? 'Semua Berkas' : type === 'image' ? 'Gambar' : 'Dokumen'}
               </button>
             ))}
           </div>
@@ -134,7 +134,7 @@ export default function MediaLibraryPage() {
           <div className="mb-6 rounded-[24px] bg-blue-50/50 p-6 text-center animate-pulse border border-dashed border-blue-200">
             <Text.Body className="text-blue-600 font-semibold flex items-center justify-center gap-2">
               <Upload size={18} className="animate-bounce" />
-              Uploading your media file, please wait...
+              Mengunggah berkas media Anda, harap tunggu...
             </Text.Body>
           </div>
         )}
@@ -152,13 +152,13 @@ export default function MediaLibraryPage() {
         ) : isError ? (
           <div className="rounded-[24px] bg-white p-12 text-center shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
             <Text.Body className="text-red-500 font-semibold mb-3">
-              Failed to load media files.
+              Gagal memuat berkas media.
             </Text.Body>
             <button
               onClick={() => refetch()}
               className="rounded-xl border border-neutral-200 bg-white px-4 py-2 text-sm font-semibold hover:bg-neutral-50"
             >
-              Retry
+              Coba Lagi
             </button>
           </div>
         ) : items.length === 0 ? (
@@ -166,11 +166,11 @@ export default function MediaLibraryPage() {
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-neutral-100 mb-4">
               <ImageIcon size={28} className="text-slate-400" />
             </div>
-            <Text.H2>No media found</Text.H2>
+            <Text.H2>Belum ada media</Text.H2>
             <Text.Body className="mt-2 max-w-sm mx-auto">
               {rawSearch
-                ? "No files match your search criteria. Try a different query."
-                : "Your media library is empty. Upload images or PDFs to use on your website."}
+                ? 'Tidak ada berkas yang cocok dengan pencarian Anda. Coba kata kunci lain.'
+                : 'Pustaka media masih kosong. Unggah gambar atau PDF untuk digunakan di situs.'}
             </Text.Body>
           </div>
         ) : (
@@ -212,7 +212,7 @@ export default function MediaLibraryPage() {
                       <button
                         type="button"
                         onClick={() => copyToClipboard(fileUrl)}
-                        title="Copy file URL"
+                        title="Salin URL berkas"
                         className="rounded-lg bg-white/95 p-1.5 text-slate-600 hover:text-blue-600 transition-colors shadow-sm"
                       >
                         <Copy size={16} />
@@ -221,7 +221,7 @@ export default function MediaLibraryPage() {
                         href={fileUrl}
                         target="_blank"
                         rel="noreferrer"
-                        title="Open file in new tab"
+                        title="Buka berkas di tab baru"
                         className="rounded-lg bg-white/95 p-1.5 text-slate-600 hover:text-emerald-600 transition-colors shadow-sm"
                       >
                         <ExternalLink size={16} />
@@ -229,7 +229,7 @@ export default function MediaLibraryPage() {
                       <button
                         type="button"
                         onClick={() => handleDelete(item.id, item.original_filename)}
-                        title="Delete file"
+                        title="Hapus berkas"
                         className="rounded-lg bg-white/95 p-1.5 text-slate-600 hover:text-red-600 transition-colors shadow-sm"
                       >
                         <Trash2 size={16} />
@@ -260,8 +260,8 @@ export default function MediaLibraryPage() {
         {/* Pagination */}
         {meta && totalPages > 1 && (
           <div className="mt-8 flex items-center justify-between border-t border-neutral-100 pt-6">
-            <Text.Caption className="text-slate-500">
-              Showing {items.length} of {meta.total} files
+            <Text.Caption className="text-slate-600">
+              Menampilkan {items.length} dari {meta.total} berkas
             </Text.Caption>
             
             <div className="flex items-center gap-1.5">

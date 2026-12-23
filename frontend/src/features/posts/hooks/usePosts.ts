@@ -9,11 +9,11 @@ export function usePostList(initialType: PostType | '' = '') {
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('')
-  const [type, setType] = useState(initialType)
+  const [type, setType] = useState<PostType | ''>(initialType)
 
   const query = useQuery({
     queryKey: ['posts', page, search, status, type],
-    queryFn: () => postService.list(page, search, status, type),
+    queryFn: () => postService.list(page, search, status, type || undefined),
   })
 
   return { query, page, setPage, search, setSearch, status, setStatus, type, setType }
@@ -21,7 +21,14 @@ export function usePostList(initialType: PostType | '' = '') {
 
 export function usePostMutations() {
   const qc = useQueryClient()
-  const invalidate = () => qc.invalidateQueries({ queryKey: ['posts'] })
+  const invalidate = () => {
+    qc.invalidateQueries({ queryKey: ['posts'] })
+    qc.invalidateQueries({ queryKey: ['public-home-posts'] })
+    qc.invalidateQueries({ queryKey: ['public-posts'] })
+    qc.invalidateQueries({ queryKey: ['public-post'] })
+    qc.invalidateQueries({ queryKey: ['public-category-posts'] })
+    qc.invalidateQueries({ queryKey: ['public-tag-posts'] })
+  }
 
   return {
     createPost: useMutation({
@@ -68,7 +75,7 @@ export function useCategoryMutations() {
   const qc = useQueryClient()
   return {
     createCategory: useMutation({
-      mutationFn: (name: string) => categoryService.create(name),
+      mutationFn: (name: string) => categoryService.create({ name }),
       onSuccess: () => qc.invalidateQueries({ queryKey: ['categories'] }),
     }),
     deleteCategory: useMutation({
@@ -82,7 +89,7 @@ export function useTagMutations() {
   const qc = useQueryClient()
   return {
     createTag: useMutation({
-      mutationFn: (name: string) => tagService.create(name),
+      mutationFn: (name: string) => tagService.create({ name }),
       onSuccess: () => qc.invalidateQueries({ queryKey: ['tags'] }),
     }),
     deleteTag: useMutation({

@@ -79,15 +79,17 @@ export interface PostData {
   type: PostType
   title: string
   slug: string
-  content: string
+  excerpt?: string | null
+  content?: string
   status: ContentStatus
   meta_title: string | null
   meta_description: string | null
-  author: { id: number; name: string }
+  author: { id: number; name: string } | null
   featured_image: {
     id: number
     original_filename: string
     file_path: string
+    file_url?: string | null
     thumbnail_300: string | null
     thumbnail_800: string | null
   } | null
@@ -251,6 +253,107 @@ export interface MenuData {
 }
 
 // Homepage Configuration types
+export type HeroBgPreset = 'dark_blueprint' | 'light_manuscript' | 'editorial_photo'
+export type HeroTextAnimation = 'none' | 'fade_up' | 'word_reveal' | 'typewriter' | 'blur_in'
+export type HeroAnimationSpeed = 'slow' | 'normal' | 'fast'
+export type CapabilityStatus =
+  | 'Verified (CMS Layer)'
+  | 'Engine Scope (Pending Verification)'
+  | 'Planned / Roadmap'
+
+export interface HomepageSectionsVisibility {
+  hero: boolean
+  about: boolean
+  challenges: boolean
+  capabilities: boolean
+  architecture: boolean
+  ecosystem: boolean
+  why: boolean
+  publications: boolean
+  faq: boolean
+  demo: boolean
+}
+
+export interface HomepageLocaleSections {
+  hero: {
+    eyebrow: string
+    title: string
+    subtitle: string
+    cta_label: string
+    cta_url: string
+    secondary_cta_label: string
+    secondary_cta_url: string
+    focus_panel_title: string
+    focus_panel_badge: string
+    focus_items: { label: string; value: string }[]
+  }
+  about: {
+    eyebrow: string
+    title: string
+    paragraphs: string[]
+  }
+  challenges: {
+    eyebrow: string
+    title: string
+    items: { num: string; title: string; body: string }[]
+  }
+  capabilities: {
+    eyebrow: string
+    title: string
+    note: string
+    items: { code: string; title: string; description: string; status: CapabilityStatus }[]
+  }
+  architecture: {
+    eyebrow: string
+    title: string
+    description: string
+    pillars: { title: string; body: string }[]
+    diagram_title: string
+    layers: {
+      badge: string
+      items: string
+      connector: string
+      style: 'dark' | 'accent' | 'dashed'
+    }[]
+  }
+  ecosystem: {
+    eyebrow: string
+    title: string
+    cards: { title: string; body: string }[]
+  }
+  why: {
+    eyebrow: string
+    title: string
+    cards: { title: string; body: string }[]
+  }
+  publications: {
+    eyebrow: string
+    title: string
+    cta_text: string
+  }
+  faq: {
+    title: string
+  }
+  demo: {
+    eyebrow: string
+    title: string
+    description: string
+    audience_label: string
+    audience_text: string
+    scope_label: string
+    scope_text: string
+    submit_label: string
+    success_title: string
+    roles: string[]
+  }
+}
+
+export interface HomepageSectionsConfig {
+  visibility: HomepageSectionsVisibility
+  id: HomepageLocaleSections
+  en: HomepageLocaleSections
+}
+
 export interface FeatureBlock {
   enabled: boolean
   icon_id: number | null
@@ -260,11 +363,21 @@ export interface FeatureBlock {
 
 export interface HomepageConfigData {
   id?: number
+  hero_eyebrow?: string | null
   hero_title: string | null
   hero_subtitle: string | null
   hero_cta_label: string | null
   hero_cta_url: string | null
+  hero_secondary_cta_label?: string | null
+  hero_secondary_cta_url?: string | null
+  hero_bg_preset?: HeroBgPreset | null
   hero_bg_image_id: number | null
+  hero_bg_image_url?: string | null
+  hero_grid_opacity?: number | null
+  hero_overlay_opacity?: number | null
+  hero_show_focus_panel?: boolean | null
+  hero_text_animation?: HeroTextAnimation | null
+  hero_text_animation_speed?: HeroAnimationSpeed | null
   feature_block_1_enabled: boolean
   feature_block_1_icon_id: number | null
   feature_block_1_title: string | null
@@ -278,7 +391,36 @@ export interface HomepageConfigData {
   feature_block_3_title: string | null
   feature_block_3_desc: string | null
   builder_layout: BuilderLayout | null
+  sections_config?: HomepageSectionsConfig | null
   updated_at: string | null
+}
+
+export interface FaqItem {
+  id: number
+  question: string
+  question_en?: string | null
+  answer: string
+  answer_en?: string | null
+  order_index: number
+  status?: ContentStatus
+  creator?: { id: number; name: string } | null
+  created_at?: string
+  updated_at?: string
+}
+
+export type DemoRequestStatus = 'new' | 'contacted' | 'scheduled' | 'archived'
+
+export interface DemoRequestItem {
+  id: number
+  name: string
+  institution: string
+  role: string | null
+  email: string
+  notes: string | null
+  status: DemoRequestStatus
+  admin_notes: string | null
+  created_at: string
+  updated_at: string
 }
 
 // Dashboard stats type

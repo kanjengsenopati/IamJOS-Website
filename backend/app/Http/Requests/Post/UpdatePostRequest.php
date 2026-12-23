@@ -20,6 +20,7 @@ class UpdatePostRequest extends FormRequest
             'type'                => ['sometimes', 'string', 'in:blog,news,event'],
             'title'               => ['sometimes', 'string', 'max:500'],
             'slug'                => ['sometimes', 'nullable', 'string', 'max:200', 'regex:/^[a-z0-9-]+$/'],
+            'excerpt'             => ['sometimes', 'nullable', 'string', 'max:1000'],
             'content'             => ['sometimes', 'nullable', 'string'],
             'status'              => ['sometimes', 'nullable', 'string', 'in:draft,published'],
             'featured_image_id'   => ['sometimes', 'nullable', 'integer', 'exists:media,id'],

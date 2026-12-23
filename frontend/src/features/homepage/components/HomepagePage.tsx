@@ -1,13 +1,81 @@
 import { useState, useEffect } from 'react'
 import toast from 'react-hot-toast'
-import { Save, Loader2, LayoutDashboard, Blocks } from 'lucide-react'
+import {
+  Save,
+  Loader2,
+  LayoutDashboard,
+  Blocks,
+  Sparkles,
+  Eye,
+  RotateCcw,
+  Globe,
+  Plus,
+  Trash2,
+} from 'lucide-react'
 import { format } from 'date-fns'
 import { useHomepageConfig, useHomepageMutation } from '../hooks/useHomepage'
+import { HeroSection, HERO_VISUAL_DEFAULTS } from './HeroSection'
+import { HomepageSectionsEditor } from './HomepageSectionsEditor'
+import { ImageUploader } from '@/shared/components/ui/ImageUploader'
 import { PageBuilder } from '@/features/page-builder'
-import type { HomepageConfigData } from '@/shared/types'
+import type { AppLang } from '@/i18n'
+import type {
+  HeroAnimationSpeed,
+  HeroBgPreset,
+  HeroTextAnimation,
+  HomepageConfigData,
+  HomepageLocaleSections,
+  HomepageSectionsConfig,
+} from '@/shared/types'
 import type { PageBuilderLayout } from '@/features/page-builder/types'
 
-// ── Inline Toggle Switch ────────────────────────────────────────────────────
+const HERO_ANIMATION_PRESETS: {
+  id: HeroTextAnimation
+  label: string
+  hint: string
+}[] = [
+  { id: 'fade_up', label: 'Editorial Fade-Up', hint: 'Default — naik halus + fade' },
+  { id: 'word_reveal', label: 'Word-by-Word Reveal', hint: 'Kata muncul berurutan' },
+  { id: 'typewriter', label: 'Academic Typewriter', hint: 'Efek ketik + kursor emas' },
+  { id: 'blur_in', label: 'Subtle Blur-In', hint: 'Masuk dari fokus lembut' },
+  { id: 'none', label: 'None (Statis)', hint: 'Tanpa animasi teks' },
+]
+
+const HERO_ANIMATION_SPEEDS: { id: HeroAnimationSpeed; label: string }[] = [
+  { id: 'slow', label: 'Lambat' },
+  { id: 'normal', label: 'Normal' },
+  { id: 'fast', label: 'Cepat' },
+]
+
+const HERO_PRESETS: {
+  id: HeroBgPreset
+  name: string
+  badge: string
+  description: string
+  swatch: string
+}[] = [
+  {
+    id: 'dark_blueprint',
+    name: 'Dark Academic Blueprint',
+    badge: 'Default',
+    description: 'Latar navy mendalam, grid koordinat ilmiah, konstelasi sitasi & aksen emas.',
+    swatch: 'linear-gradient(135deg, #0B1528 0%, #101D35 60%, #3C7892 100%)',
+  },
+  {
+    id: 'light_manuscript',
+    name: 'Light Archival Manuscript',
+    badge: 'Terang',
+    description: 'Latar kertas gading arsip dengan garis grid ilmiah halus & tipografi navy.',
+    swatch: 'linear-gradient(135deg, #F6F7F5 0%, #E6ECEE 65%, #3C7892 100%)',
+  },
+  {
+    id: 'editorial_photo',
+    name: 'Editorial Photo + Overlay',
+    badge: 'Foto',
+    description: 'Foto/arsitektur arsip akademik dengan overlay gelap terkendali & grid tipis.',
+    swatch: 'linear-gradient(135deg, #0A1222 0%, #1E3654 55%, #B49A68 100%)',
+  },
+]
 
 function Toggle({
   checked,
@@ -23,7 +91,7 @@ function Toggle({
       <div
         onClick={() => onChange(!checked)}
         className={`relative h-5 w-9 rounded-full transition-colors ${
-          checked ? 'bg-primary-600' : 'bg-neutral-300'
+          checked ? 'bg-blue-600' : 'bg-slate-300'
         }`}
       >
         <div
@@ -32,105 +100,39 @@ function Toggle({
           }`}
         />
       </div>
-      <span className="text-sm font-medium text-neutral-700">{label}</span>
+      <span className="text-sm font-medium text-slate-700">{label}</span>
     </label>
   )
 }
 
-// ── Skeleton Loading ─────────────────────────────────────────────────────────
-
 function SkeletonCard() {
   return (
-    <div className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm animate-pulse">
-      <div className="h-5 w-40 bg-neutral-200 rounded mb-6" />
+    <div className="rounded-[24px] bg-white p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] animate-pulse">
+      <div className="h-5 w-40 bg-slate-200 rounded mb-6" />
       <div className="space-y-4">
-        <div className="h-4 w-24 bg-neutral-200 rounded" />
-        <div className="h-10 bg-neutral-100 rounded-xl" />
-        <div className="h-4 w-24 bg-neutral-200 rounded" />
-        <div className="h-20 bg-neutral-100 rounded-xl" />
-        <div className="h-4 w-24 bg-neutral-200 rounded" />
-        <div className="h-10 bg-neutral-100 rounded-xl" />
+        <div className="h-10 bg-slate-100 rounded-xl" />
+        <div className="h-20 bg-slate-100 rounded-xl" />
       </div>
     </div>
   )
 }
-
-// ── Feature Block Card ───────────────────────────────────────────────────────
-
-interface FeatureBlockCardProps {
-  index: 1 | 2 | 3
-  enabled: boolean
-  title: string | null
-  desc: string | null
-  onEnabledChange: (v: boolean) => void
-  onTitleChange: (v: string) => void
-  onDescChange: (v: string) => void
-}
-
-function FeatureBlockCard({
-  index,
-  enabled,
-  title,
-  desc,
-  onEnabledChange,
-  onTitleChange,
-  onDescChange,
-}: FeatureBlockCardProps) {
-  return (
-    <div className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm">
-      <div className="flex items-center justify-between mb-5">
-        <h3 className="text-sm font-semibold text-neutral-800">Block {index}</h3>
-        <Toggle checked={enabled} onChange={onEnabledChange} label="Enable" />
-      </div>
-
-      <div className={`space-y-4 ${!enabled ? 'opacity-60 pointer-events-none' : ''}`}>
-        <div>
-          <label className="label">Title</label>
-          <input
-            type="text"
-            value={title ?? ''}
-            onChange={(e) => onTitleChange(e.target.value)}
-            placeholder="Block title…"
-            className="input"
-            disabled={!enabled}
-          />
-        </div>
-
-        <div>
-          <label className="label">Description</label>
-          <textarea
-            value={desc ?? ''}
-            onChange={(e) => onDescChange(e.target.value)}
-            placeholder="Block description…"
-            rows={3}
-            disabled={!enabled}
-            className="input resize-none"
-          />
-        </div>
-      </div>
-    </div>
-  )
-}
-
-// ── Main Page ────────────────────────────────────────────────────────────────
 
 type Tab = 'sections' | 'builder'
 
 export default function HomepagePage() {
   const [activeTab, setActiveTab] = useState<Tab>('sections')
+  const [editLang, setEditLang] = useState<AppLang>('id')
   const [form, setForm] = useState<Partial<HomepageConfigData>>({})
   const [builderLayout, setBuilderLayout] = useState<PageBuilderLayout | null>(null)
+  const [animReplayKey, setAnimReplayKey] = useState(0)
 
   const { data, isLoading } = useHomepageConfig()
   const mutation = useHomepageMutation()
 
-  // Populate form when data loads
   useEffect(() => {
     if (data) {
       setForm(data)
-      setBuilderLayout(data.builder_layout || null)
-      
-      // Auto-select tab based on existing content
+      setBuilderLayout((data.builder_layout as unknown as PageBuilderLayout) || null)
       if (data.builder_layout && data.builder_layout.blocks?.length > 0) {
         setActiveTab('builder')
       }
@@ -140,120 +142,456 @@ export default function HomepagePage() {
   const update = (key: keyof HomepageConfigData, value: unknown) =>
     setForm((prev) => ({ ...prev, [key]: value }))
 
+  const sectionsConfig = form.sections_config as HomepageSectionsConfig | undefined
+  const activeLocaleHero = sectionsConfig?.[editLang]?.hero
+
+  const updateLocaleHero = (patch: Partial<HomepageLocaleSections['hero']>) => {
+    if (!sectionsConfig) return
+    const nextHero = { ...sectionsConfig[editLang].hero, ...patch }
+    const nextSections: HomepageSectionsConfig = {
+      ...sectionsConfig,
+      [editLang]: {
+        ...sectionsConfig[editLang],
+        hero: nextHero,
+      },
+    }
+    setForm((prev) => ({
+      ...prev,
+      sections_config: nextSections,
+      ...(editLang === 'id'
+        ? {
+            hero_eyebrow: nextHero.eyebrow,
+            hero_title: nextHero.title,
+            hero_subtitle: nextHero.subtitle,
+            hero_cta_label: nextHero.cta_label,
+            hero_cta_url: nextHero.cta_url,
+            hero_secondary_cta_label: nextHero.secondary_cta_label,
+            hero_secondary_cta_url: nextHero.secondary_cta_url,
+          }
+        : {}),
+    }))
+  }
+
   async function handleSave() {
     try {
-      const payload = {
+      const payload: Partial<HomepageConfigData> = {
         ...form,
-        builder_layout: builderLayout,
+        builder_layout: builderLayout as unknown as HomepageConfigData['builder_layout'],
       }
       await mutation.mutateAsync(payload)
-      toast.success('Homepage saved')
+      toast.success('Beranda disimpan & disinkronkan ke halaman publik')
     } catch {
-      toast.error('Failed to save homepage')
+      toast.error('Gagal menyimpan konfigurasi Beranda')
     }
   }
 
   const isSaving = mutation.isPending
 
-  // ── Render ─────────────────────────────────────────────────────────────
-
   return (
-    <div className="min-h-full bg-neutral-50">
+    <div className="min-h-full bg-slate-50">
       {/* Page header */}
-      <div className="border-b border-neutral-200 bg-white px-4 py-4 sm:px-6 lg:px-8">
-        <div className="mx-auto flex max-w-4xl items-center justify-between gap-4">
+      <div className="border-b border-slate-200 bg-white px-5 py-4">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-lg font-semibold text-neutral-900">Homepage</h1>
+            <h1 className="text-[22px] font-bold tracking-[-0.03em] text-slate-900">
+              Manajemen Beranda
+            </h1>
             {data?.updated_at && (
-              <p className="text-xs text-neutral-400 mt-0.5">
-                Last updated{' '}
-                {format(new Date(data.updated_at), 'MMM d, yyyy HH:mm')}
+              <p className="text-xs font-medium text-slate-600 mt-0.5">
+                Terakhir diperbarui {format(new Date(data.updated_at), 'dd MMM yyyy HH:mm')}
               </p>
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={handleSave}
-            disabled={isSaving || isLoading}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-primary-600 px-4 py-2 text-sm font-medium text-white hover:bg-primary-700 transition-colors disabled:opacity-50 shadow-sm"
-          >
-            {isSaving ? (
-              <Loader2 size={15} className="animate-spin" />
-            ) : (
-              <Save size={15} />
+          <div className="flex items-center gap-3">
+            {activeTab === 'sections' && (
+              <div className="inline-flex items-center rounded-xl border border-slate-200 bg-slate-50 p-1 text-xs font-bold">
+                <Globe size={14} className="mx-1.5 text-slate-500" />
+                <button
+                  type="button"
+                  onClick={() => setEditLang('id')}
+                  className={`rounded-lg px-2.5 py-1 transition-colors ${
+                    editLang === 'id'
+                      ? 'bg-blue-600 text-white'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  ID
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEditLang('en')}
+                  className={`rounded-lg px-2.5 py-1 transition-colors ${
+                    editLang === 'en'
+                      ? 'bg-blue-600 text-white'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  EN
+                </button>
+              </div>
             )}
-            Save Changes
-          </button>
+
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={isSaving || isLoading}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition-colors disabled:opacity-50"
+            >
+              {isSaving ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
+              Simpan Perubahan
+            </button>
+          </div>
         </div>
       </div>
 
       {/* Tab switcher */}
-      <div className="border-b border-neutral-200 bg-white px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto flex max-w-4xl">
+      <div className="border-b border-slate-200 bg-white px-5">
+        <div className="mx-auto flex max-w-5xl">
           <button
             type="button"
             onClick={() => setActiveTab('sections')}
-            className={`inline-flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
+            className={`inline-flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 transition-colors ${
               activeTab === 'sections'
-                ? 'border-primary-600 text-primary-600'
-                : 'border-transparent text-neutral-500 hover:text-neutral-700 hover:border-neutral-300'
+                ? 'border-blue-600 text-blue-600'
+                : 'border-transparent text-slate-600 hover:text-slate-900'
             }`}
           >
             <LayoutDashboard size={15} />
-            Sections
+            Konten Terstruktur (8 Section)
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('builder')}
-            className={`inline-flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
+            className={`inline-flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 transition-colors ${
               activeTab === 'builder'
-                ? 'border-primary-600 text-primary-600'
-                : 'border-transparent text-neutral-500 hover:text-neutral-700 hover:border-neutral-300'
+                ? 'border-blue-600 text-blue-600'
+                : 'border-transparent text-slate-600 hover:text-slate-900'
             }`}
           >
             <Blocks size={15} />
-            Page Builder
+            Page Builder (Override)
+            {builderLayout && builderLayout.blocks?.length > 0 && (
+              <span className="rounded-full bg-emerald-600/10 px-2 py-0.5 text-[10px] font-bold uppercase text-emerald-600">
+                Aktif
+              </span>
+            )}
           </button>
         </div>
       </div>
 
       {/* Tab content */}
-      <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-5xl px-5 py-8">
         {activeTab === 'sections' && (
           <div className="space-y-6">
             {isLoading ? (
               <>
                 <SkeletonCard />
                 <SkeletonCard />
-                <SkeletonCard />
               </>
             ) : (
               <>
-                {/* Hero Section */}
-                <div className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm">
-                  <h2 className="text-base font-semibold text-neutral-800 mb-5">
-                    Hero Section
-                  </h2>
+                {builderLayout && builderLayout.blocks?.length > 0 && (
+                  <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 flex flex-wrap items-center justify-between gap-3">
+                    <p className="text-sm font-medium text-amber-900">
+                      Mode <strong>Page Builder</strong> sedang aktif ({builderLayout.blocks.length}{' '}
+                      blok) dan menimpa tampilan 8 section di bawah pada halaman publik.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setBuilderLayout(null)}
+                      className="rounded-xl bg-amber-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-800"
+                    >
+                      Nonaktifkan Page Builder (Gunakan 8 Section)
+                    </button>
+                  </div>
+                )}
 
-                  <div className="space-y-4">
+                {/* Hero Section & Tampilan Latar */}
+                <div className="rounded-[24px] bg-white p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] space-y-6">
+                  <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <Sparkles size={18} className="text-slate-500 shrink-0" />
+                      <h2
+                        className="text-[16px] font-semibold tracking-[-0.025em] text-slate-800 whitespace-nowrap truncate"
+                        title="Hero Section & Tampilan Latar"
+                      >
+                        Hero Section &amp; Tampilan Latar ({editLang.toUpperCase()})
+                      </h2>
+                    </div>
+                    <div className="flex items-center gap-3 shrink-0">
+                      {sectionsConfig && (
+                        <Toggle
+                          checked={sectionsConfig.visibility?.hero !== false}
+                          onChange={(v) =>
+                            update('sections_config', {
+                              ...sectionsConfig,
+                              visibility: {
+                                ...sectionsConfig.visibility,
+                                hero: v,
+                              },
+                            })
+                          }
+                          label={sectionsConfig.visibility?.hero !== false ? 'Tampil' : 'Tersembunyi'}
+                        />
+                      )}
+                      <span className="shrink-0 whitespace-nowrap rounded-full bg-emerald-600/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[-0.015em] text-emerald-600">
+                        Tersinkron ke Publik
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Live Preview Mini */}
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[-0.015em] text-slate-600">
+                        <Eye size={14} className="text-slate-500" />
+                        Live Preview Hero ({editLang.toUpperCase()})
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setAnimReplayKey((k) => k + 1)}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[12px] font-semibold tracking-[-0.015em] text-slate-700 hover:border-blue-600 hover:text-blue-600 transition-colors"
+                      >
+                        <RotateCcw size={13} />
+                        Putar Ulang Animasi
+                      </button>
+                    </div>
+                    <HeroSection config={form} lang={editLang} compact animationKey={animReplayKey} />
+                  </div>
+
+                  {/* Pemilih 3 Preset Latar */}
+                  <div className="space-y-2.5">
+                    <label className="block text-[11px] font-bold uppercase tracking-[-0.015em] text-slate-600">
+                      Preset Gaya Latar Scientific Academic
+                    </label>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                      {HERO_PRESETS.map((preset) => {
+                        const active =
+                          (form.hero_bg_preset || HERO_VISUAL_DEFAULTS.hero_bg_preset) ===
+                          preset.id
+                        return (
+                          <button
+                            key={preset.id}
+                            type="button"
+                            onClick={() => update('hero_bg_preset', preset.id)}
+                            className={`rounded-2xl border p-3.5 text-left transition-all ${
+                              active
+                                ? 'border-blue-600 bg-blue-600/5 ring-1 ring-blue-600'
+                                : 'border-slate-200 bg-white hover:border-slate-300'
+                            }`}
+                          >
+                            <div
+                              className="mb-2.5 h-10 w-full rounded-xl border border-slate-200/70"
+                              style={{ background: preset.swatch }}
+                            />
+                            <div className="flex items-center justify-between gap-2 min-w-0 mb-1">
+                              <span
+                                className="text-[13px] font-semibold tracking-[-0.02em] text-slate-800 whitespace-nowrap truncate"
+                                title={preset.name}
+                              >
+                                {preset.name}
+                              </span>
+                              <span
+                                className={`shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-[-0.015em] ${
+                                  active
+                                    ? 'bg-blue-600 text-white'
+                                    : 'bg-slate-100 text-slate-600'
+                                }`}
+                              >
+                                {preset.badge}
+                              </span>
+                            </div>
+                            <p className="text-[12px] font-medium leading-snug tracking-[-0.015em] text-slate-600">
+                              {preset.description}
+                            </p>
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Kontrol Intensitas Grid, Overlay & Gambar Latar */}
+                  <div className="grid grid-cols-1 gap-4 rounded-2xl bg-slate-50 p-4 sm:grid-cols-2">
                     <div>
-                      <label className="label">Title</label>
+                      <div className="mb-1.5 flex items-center justify-between">
+                        <label className="text-[11px] font-bold uppercase tracking-[-0.015em] text-slate-600">
+                          Intensitas Grid Ilmiah
+                        </label>
+                        <span className="text-[12px] font-semibold tabular-nums text-slate-700">
+                          {form.hero_grid_opacity ?? HERO_VISUAL_DEFAULTS.hero_grid_opacity}%
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        min={0}
+                        max={100}
+                        value={form.hero_grid_opacity ?? HERO_VISUAL_DEFAULTS.hero_grid_opacity}
+                        onChange={(e) => update('hero_grid_opacity', Number(e.target.value))}
+                        className="w-full accent-blue-600"
+                      />
+                    </div>
+
+                    <div>
+                      <div className="mb-1.5 flex items-center justify-between">
+                        <label className="text-[11px] font-bold uppercase tracking-[-0.015em] text-slate-600">
+                          Opacity Overlay (Editorial Photo)
+                        </label>
+                        <span className="text-[12px] font-semibold tabular-nums text-slate-700">
+                          {form.hero_overlay_opacity ?? HERO_VISUAL_DEFAULTS.hero_overlay_opacity}%
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        min={35}
+                        max={90}
+                        value={form.hero_overlay_opacity ?? HERO_VISUAL_DEFAULTS.hero_overlay_opacity}
+                        onChange={(e) => update('hero_overlay_opacity', Number(e.target.value))}
+                        className="w-full accent-blue-600"
+                      />
+                    </div>
+
+                    <div className="sm:col-span-2 space-y-2">
+                      <label className="block text-[11px] font-bold uppercase tracking-[-0.015em] text-slate-600">
+                        Gambar Latar Hero (Opsional untuk Preset Editorial Photo)
+                      </label>
+                      <ImageUploader
+                        value={form.hero_bg_image_id ?? null}
+                        fallbackUrl={form.hero_bg_image_url ?? null}
+                        onChange={(id, item) => {
+                          update('hero_bg_image_id', id)
+                          update(
+                            'hero_bg_image_url',
+                            item?.file_url ?? (id ? `/api/media/${id}/file` : ''),
+                          )
+                        }}
+                        helperText="Unggah foto akademik atau pilih dari Pustaka Media"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Kontrol Animasi Teks Hero */}
+                  <div className="space-y-3 rounded-2xl bg-slate-50 p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label className="text-[11px] font-bold uppercase tracking-[-0.015em] text-slate-600">
+                        Animasi Teks Hero
+                      </label>
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[11px] font-bold uppercase tracking-[-0.015em] text-slate-600 mr-1">
+                          Kecepatan:
+                        </span>
+                        {HERO_ANIMATION_SPEEDS.map((sp) => {
+                          const active =
+                            (form.hero_text_animation_speed ||
+                              HERO_VISUAL_DEFAULTS.hero_text_animation_speed) === sp.id
+                          return (
+                            <button
+                              key={sp.id}
+                              type="button"
+                              onClick={() => {
+                                update('hero_text_animation_speed', sp.id)
+                                setAnimReplayKey((k) => k + 1)
+                              }}
+                              className={`rounded-lg px-2.5 py-1 text-[12px] font-semibold tracking-[-0.015em] transition-colors ${
+                                active
+                                  ? 'bg-blue-600 text-white'
+                                  : 'bg-white text-slate-700 border border-slate-200 hover:border-slate-300'
+                              }`}
+                            >
+                              {sp.label}
+                            </button>
+                          )
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-5">
+                      {HERO_ANIMATION_PRESETS.map((anim) => {
+                        const active =
+                          (form.hero_text_animation || HERO_VISUAL_DEFAULTS.hero_text_animation) ===
+                          anim.id
+                        return (
+                          <button
+                            key={anim.id}
+                            type="button"
+                            onClick={() => {
+                              update('hero_text_animation', anim.id)
+                              setAnimReplayKey((k) => k + 1)
+                            }}
+                            className={`rounded-xl border p-2.5 text-left transition-all ${
+                              active
+                                ? 'border-blue-600 bg-blue-600/5 ring-1 ring-blue-600'
+                                : 'border-slate-200 bg-white hover:border-slate-300'
+                            }`}
+                          >
+                            <div
+                              className="text-[12px] font-semibold tracking-[-0.015em] text-slate-800 whitespace-nowrap truncate"
+                              title={anim.label}
+                            >
+                              {anim.label}
+                            </div>
+                            <div className="mt-0.5 text-[11px] font-medium leading-tight tracking-[-0.015em] text-slate-600">
+                              {anim.hint}
+                            </div>
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Konten Teks & CTA Hero (Bilingual) */}
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <div>
+                        <label className="label">Eyebrow / Badge Atas ({editLang.toUpperCase()})</label>
+                        <input
+                          type="text"
+                          value={activeLocaleHero?.eyebrow ?? form.hero_eyebrow ?? ''}
+                          onChange={(e) =>
+                            activeLocaleHero
+                              ? updateLocaleHero({ eyebrow: e.target.value })
+                              : update('hero_eyebrow', e.target.value)
+                          }
+                          className="input"
+                        />
+                      </div>
+
+                      <div className="flex items-end pb-2">
+                        <Toggle
+                          checked={
+                            typeof form.hero_show_focus_panel === 'boolean'
+                              ? form.hero_show_focus_panel
+                              : HERO_VISUAL_DEFAULTS.hero_show_focus_panel
+                          }
+                          onChange={(v) => update('hero_show_focus_panel', v)}
+                          label='Tampilkan Panel "Fokus Institusional"'
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="label">Judul Utama / Headline ({editLang.toUpperCase()})</label>
                       <input
                         type="text"
-                        value={form.hero_title ?? ''}
-                        onChange={(e) => update('hero_title', e.target.value)}
-                        placeholder="Hero headline…"
+                        value={activeLocaleHero?.title ?? form.hero_title ?? ''}
+                        onChange={(e) =>
+                          activeLocaleHero
+                            ? updateLocaleHero({ title: e.target.value })
+                            : update('hero_title', e.target.value)
+                        }
                         className="input"
                       />
                     </div>
 
                     <div>
-                      <label className="label">Subtitle</label>
+                      <label className="label">Subjudul / Deskripsi ({editLang.toUpperCase()})</label>
                       <textarea
-                        value={form.hero_subtitle ?? ''}
-                        onChange={(e) => update('hero_subtitle', e.target.value)}
-                        placeholder="Hero subtitle or description…"
+                        value={activeLocaleHero?.subtitle ?? form.hero_subtitle ?? ''}
+                        onChange={(e) =>
+                          activeLocaleHero
+                            ? updateLocaleHero({ subtitle: e.target.value })
+                            : update('hero_subtitle', e.target.value)
+                        }
                         rows={3}
                         className="input resize-none"
                       />
@@ -261,111 +599,170 @@ export default function HomepagePage() {
 
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       <div>
-                        <label className="label">CTA Button Label</label>
+                        <label className="label">CTA Utama — Label ({editLang.toUpperCase()})</label>
                         <input
                           type="text"
-                          value={form.hero_cta_label ?? ''}
-                          onChange={(e) => update('hero_cta_label', e.target.value)}
-                          placeholder="e.g. Get Started"
+                          value={activeLocaleHero?.cta_label ?? form.hero_cta_label ?? ''}
+                          onChange={(e) =>
+                            activeLocaleHero
+                              ? updateLocaleHero({ cta_label: e.target.value })
+                              : update('hero_cta_label', e.target.value)
+                          }
                           className="input"
                         />
                       </div>
 
                       <div>
-                        <label className="label">CTA Button URL</label>
+                        <label className="label">CTA Utama — URL</label>
                         <input
                           type="text"
-                          value={form.hero_cta_url ?? ''}
-                          onChange={(e) => update('hero_cta_url', e.target.value)}
-                          placeholder="/contact"
+                          value={activeLocaleHero?.cta_url ?? form.hero_cta_url ?? ''}
+                          onChange={(e) =>
+                            activeLocaleHero
+                              ? updateLocaleHero({ cta_url: e.target.value })
+                              : update('hero_cta_url', e.target.value)
+                          }
                           className="input"
                         />
                       </div>
                     </div>
 
-                    <div>
-                      <label className="label">Background Image</label>
-                      {form.hero_bg_image_id ? (
-                        <div className="flex items-center gap-3">
-                          <input
-                            type="number"
-                            value={form.hero_bg_image_id}
-                            onChange={(e) =>
-                              update(
-                                'hero_bg_image_id',
-                                e.target.value ? parseInt(e.target.value, 10) : null,
-                              )
-                            }
-                            className="input w-40"
-                          />
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <div>
+                        <label className="label">CTA Sekunder — Label ({editLang.toUpperCase()})</label>
+                        <input
+                          type="text"
+                          value={
+                            activeLocaleHero?.secondary_cta_label ??
+                            form.hero_secondary_cta_label ??
+                            ''
+                          }
+                          onChange={(e) =>
+                            activeLocaleHero
+                              ? updateLocaleHero({ secondary_cta_label: e.target.value })
+                              : update('hero_secondary_cta_label', e.target.value)
+                          }
+                          className="input"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="label">CTA Sekunder — URL</label>
+                        <input
+                          type="text"
+                          value={
+                            activeLocaleHero?.secondary_cta_url ??
+                            form.hero_secondary_cta_url ??
+                            ''
+                          }
+                          onChange={(e) =>
+                            activeLocaleHero
+                              ? updateLocaleHero({ secondary_cta_url: e.target.value })
+                              : update('hero_secondary_cta_url', e.target.value)
+                          }
+                          className="input"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Focus Panel Items */}
+                    {activeLocaleHero && (
+                      <div className="rounded-2xl bg-slate-50 p-4 space-y-3">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                          <div>
+                            <label className="label">Judul Panel Fokus ({editLang.toUpperCase()})</label>
+                            <input
+                              type="text"
+                              value={activeLocaleHero.focus_panel_title}
+                              onChange={(e) =>
+                                updateLocaleHero({ focus_panel_title: e.target.value })
+                              }
+                              className="input"
+                            />
+                          </div>
+                          <div>
+                            <label className="label">Badge Panel Fokus</label>
+                            <input
+                              type="text"
+                              value={activeLocaleHero.focus_panel_badge}
+                              onChange={(e) =>
+                                updateLocaleHero({ focus_panel_badge: e.target.value })
+                              }
+                              className="input"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="flex items-center justify-between">
+                          <span className="label mb-0">Baris Data Panel Fokus</span>
                           <button
                             type="button"
-                            onClick={() => update('hero_bg_image_id', null)}
-                            className="text-xs text-red-500 hover:text-red-700"
+                            onClick={() =>
+                              updateLocaleHero({
+                                focus_items: [
+                                  ...activeLocaleHero.focus_items,
+                                  { label: '', value: '' },
+                                ],
+                              })
+                            }
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:underline"
                           >
-                            Remove
+                            <Plus size={14} /> Tambah Baris
                           </button>
                         </div>
-                      ) : (
-                        <div className="flex items-center gap-3">
-                          <span className="text-sm text-neutral-400 italic">
-                            No image set
-                          </span>
-                          <input
-                            type="number"
-                            placeholder="Enter image ID…"
-                            onChange={(e) =>
-                              update(
-                                'hero_bg_image_id',
-                                e.target.value ? parseInt(e.target.value, 10) : null,
-                              )
-                            }
-                            className="input w-40"
-                          />
-                        </div>
-                      )}
-                    </div>
+
+                        {activeLocaleHero.focus_items.map((row, idx) => (
+                          <div key={idx} className="flex gap-2">
+                            <input
+                              type="text"
+                              value={row.label}
+                              onChange={(e) => {
+                                const next = [...activeLocaleHero.focus_items]
+                                next[idx] = { ...row, label: e.target.value }
+                                updateLocaleHero({ focus_items: next })
+                              }}
+                              placeholder="Label"
+                              className="input w-1/3"
+                            />
+                            <input
+                              type="text"
+                              value={row.value}
+                              onChange={(e) => {
+                                const next = [...activeLocaleHero.focus_items]
+                                next[idx] = { ...row, value: e.target.value }
+                                updateLocaleHero({ focus_items: next })
+                              }}
+                              placeholder="Nilai"
+                              className="input flex-1"
+                            />
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateLocaleHero({
+                                  focus_items: activeLocaleHero.focus_items.filter(
+                                    (_, i) => i !== idx,
+                                  ),
+                                })
+                              }
+                              className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
+                            >
+                              <Trash2 size={15} />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
 
-                {/* Feature Blocks */}
-                <div>
-                  <h2 className="text-base font-semibold text-neutral-800 mb-4 px-1">
-                    Feature Blocks
-                  </h2>
-
-                  <div className="space-y-4">
-                    <FeatureBlockCard
-                      index={1}
-                      enabled={form.feature_block_1_enabled ?? false}
-                      title={form.feature_block_1_title ?? null}
-                      desc={form.feature_block_1_desc ?? null}
-                      onEnabledChange={(v) => update('feature_block_1_enabled', v)}
-                      onTitleChange={(v) => update('feature_block_1_title', v)}
-                      onDescChange={(v) => update('feature_block_1_desc', v)}
-                    />
-
-                    <FeatureBlockCard
-                      index={2}
-                      enabled={form.feature_block_2_enabled ?? false}
-                      title={form.feature_block_2_title ?? null}
-                      desc={form.feature_block_2_desc ?? null}
-                      onEnabledChange={(v) => update('feature_block_2_enabled', v)}
-                      onTitleChange={(v) => update('feature_block_2_title', v)}
-                      onDescChange={(v) => update('feature_block_2_desc', v)}
-                    />
-
-                    <FeatureBlockCard
-                      index={3}
-                      enabled={form.feature_block_3_enabled ?? false}
-                      title={form.feature_block_3_title ?? null}
-                      desc={form.feature_block_3_desc ?? null}
-                      onEnabledChange={(v) => update('feature_block_3_enabled', v)}
-                      onTitleChange={(v) => update('feature_block_3_title', v)}
-                      onDescChange={(v) => update('feature_block_3_desc', v)}
-                    />
-                  </div>
-                </div>
+                {/* Sections 2-8 Editor */}
+                {sectionsConfig && (
+                  <HomepageSectionsEditor
+                    sectionsConfig={sectionsConfig}
+                    editLang={editLang}
+                    onChange={(next) => update('sections_config', next)}
+                  />
+                )}
               </>
             )}
           </div>
@@ -373,20 +770,27 @@ export default function HomepagePage() {
 
         {activeTab === 'builder' && (
           <div>
-            <div className="mb-4">
-              <h2 className="text-base font-semibold text-neutral-800">
-                Page Builder
-              </h2>
-              <p className="text-sm text-neutral-500 mt-1">
-                Design your homepage with drag-and-drop blocks. When using the page builder, the sections tab content will be ignored.
-              </p>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-base font-semibold text-slate-800">Page Builder (Override)</h2>
+                <p className="text-sm text-slate-600 mt-1">
+                  Susun blok drag-and-drop untuk menimpa tampilan 8 section terstruktur di Beranda.
+                  Kosongkan blok untuk kembali ke tampilan 8 section terstruktur.
+                </p>
+              </div>
+              {builderLayout && builderLayout.blocks?.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setBuilderLayout(null)}
+                  className="rounded-xl border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-100"
+                >
+                  Kosongkan Page Builder
+                </button>
+              )}
             </div>
-            
-            <div className="border border-neutral-300 rounded-lg overflow-hidden">
-              <PageBuilder
-                layout={builderLayout}
-                onChange={setBuilderLayout}
-              />
+
+            <div className="border border-slate-200 rounded-2xl overflow-hidden bg-white">
+              <PageBuilder layout={builderLayout} onChange={setBuilderLayout} />
             </div>
           </div>
         )}

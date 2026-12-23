@@ -13,10 +13,9 @@ export const GalleryBlock: React.FC<GalleryBlockComponentProps> = ({
   columns,
   padding,
 }) => {
-  // In a real app, you'd fetch the image URLs from the media API using media_ids
-  const images = media_ids.map(id => ({
+  const images = (media_ids || []).map((id) => ({
     id,
-    url: `/api/media/${id}`,
+    url: `/api/media/${id}/file`,
     alt: `Gallery image ${id}`,
   }));
 

@@ -10,16 +10,16 @@ interface AdminHeaderProps {
 }
 
 const PATH_TITLES: Record<string, string> = {
-  '/admin/dashboard': 'Dashboard',
-  '/admin/posts': 'Posts',
-  '/admin/pages': 'Pages',
-  '/admin/homepage': 'Homepage',
-  '/admin/media': 'Media',
-  '/admin/menus': 'Menus',
-  '/admin/categories': 'Categories',
-  '/admin/tags': 'Tags',
-  '/admin/users': 'Users',
-  '/admin/settings': 'Settings',
+  '/admin/dashboard': 'Dasbor',
+  '/admin/posts': 'Artikel & Berita',
+  '/admin/pages': 'Halaman Statis',
+  '/admin/homepage': 'Beranda',
+  '/admin/media': 'Pustaka Media',
+  '/admin/menus': 'Menu Navigasi',
+  '/admin/categories': 'Kategori',
+  '/admin/tags': 'Tag',
+  '/admin/users': 'Pengguna',
+  '/admin/settings': 'Pengaturan',
 }
 
 function getPageTitle(pathname: string): string {
@@ -43,64 +43,68 @@ export function AdminHeader({ onMenuClick }: AdminHeaderProps) {
     } finally {
       logout()
     }
-    toast.success('Logged out successfully')
+    toast.success('Berhasil keluar dari sesi')
   }
 
   return (
-    <header className="flex h-16 items-center justify-between border-b border-neutral-200 bg-white px-6">
+    <header className="flex h-16 items-center justify-between border-b border-[#A7B5C4]/40 bg-white/90 backdrop-blur-md px-6">
       <div className="flex items-center gap-4">
         <button
           onClick={onMenuClick}
-          className="rounded-lg p-2 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 lg:hidden"
+          className="p-2 text-slate-600 hover:bg-[#F6F7F5] hover:text-[#101D35] lg:hidden"
           aria-label="Toggle sidebar"
         >
           <Menu size={20} />
         </button>
         <button
           onClick={onMenuClick}
-          className="hidden rounded-lg p-2 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 lg:flex"
+          className="hidden p-2 text-slate-600 hover:bg-[#F6F7F5] hover:text-[#101D35] lg:flex"
           aria-label="Toggle sidebar"
         >
           <Menu size={20} />
         </button>
 
         {/* Breadcrumb / page title */}
-        <h1 className="text-sm font-semibold text-neutral-700 hidden sm:block">{pageTitle}</h1>
+        <h1 className="font-serif text-lg font-medium tracking-[-0.02em] text-[#101D35] hidden sm:block">
+          {pageTitle}
+        </h1>
       </div>
 
       <div className="flex items-center gap-2">
         {/* Notifications (placeholder) */}
         <button
-          className="relative rounded-lg p-2 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900"
+          className="relative p-2 text-slate-600 hover:bg-[#F6F7F5] hover:text-[#101D35]"
           aria-label="Notifications"
         >
-          <Bell size={20} />
+          <Bell size={18} />
         </button>
 
         {/* User menu */}
-        <div className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm">
-          <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary-600 text-xs font-bold text-white uppercase">
+        <div className="flex items-center gap-2.5 px-3 py-1.5 text-sm">
+          <div className="flex h-7 w-7 items-center justify-center border border-[#B49A68] bg-[#101D35] text-xs font-bold text-[#F6F7F5] uppercase">
             {user?.name.charAt(0) ?? 'U'}
           </div>
-          <span className="hidden font-medium text-neutral-700 sm:block">{user?.name}</span>
+          <span className="hidden font-medium tracking-[-0.015em] text-[#101D35] sm:block">
+            {user?.name}
+          </span>
         </div>
 
         {/* Profile link */}
         <a
           href="/admin/settings"
-          className="rounded-lg p-2 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900"
+          className="p-2 text-slate-600 hover:bg-[#F6F7F5] hover:text-[#101D35]"
           aria-label="Profile settings"
         >
-          <User size={20} />
+          <User size={18} />
         </a>
 
         {/* Logout */}
         <button
           onClick={handleLogout}
-          className="rounded-lg p-2 text-neutral-500 hover:bg-red-50 hover:text-red-600"
+          className="p-2 text-slate-600 hover:bg-red-50 hover:text-red-600"
           aria-label="Logout"
         >
-          <LogOut size={20} />
+          <LogOut size={18} />
         </button>
       </div>
     </header>

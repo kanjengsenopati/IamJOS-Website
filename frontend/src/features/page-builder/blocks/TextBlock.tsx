@@ -13,8 +13,8 @@ export const TextBlock: React.FC<TextBlockComponentProps> = ({
 }) => {
   return (
     <div className={cn('max-w-4xl mx-auto px-4', getPaddingClass(padding))}>
-      <div 
-        className="prose prose-lg max-w-none"
+      <div
+        className="iamjos-prose"
         dangerouslySetInnerHTML={{ __html: content }}
       />
     </div>

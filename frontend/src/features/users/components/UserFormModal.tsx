@@ -10,21 +10,21 @@ import type { CreateUserPayload, UpdateUserPayload } from '../services/userServi
 
 const createSchema = z
   .object({
-    name: z.string().min(2, 'Name must be at least 2 characters'),
-    email: z.string().email('Enter a valid email address'),
+    name: z.string().min(2, 'Nama minimal 2 karakter'),
+    email: z.string().email('Masukkan alamat email yang valid'),
     role: z.enum(['super_admin', 'admin', 'editor', 'viewer']),
-    password: z.string().min(8, 'Password must be at least 8 characters'),
-    password_confirmation: z.string().min(8, 'Please confirm your password'),
+    password: z.string().min(8, 'Kata sandi minimal 8 karakter'),
+    password_confirmation: z.string().min(8, 'Harap konfirmasi kata sandi'),
   })
   .refine((d) => d.password === d.password_confirmation, {
-    message: 'Passwords do not match',
+    message: 'Konfirmasi kata sandi tidak cocok',
     path: ['password_confirmation'],
   })
 
 const editSchema = z
   .object({
-    name: z.string().min(2, 'Name must be at least 2 characters'),
-    email: z.string().email('Enter a valid email address'),
+    name: z.string().min(2, 'Nama minimal 2 karakter'),
+    email: z.string().email('Masukkan alamat email yang valid'),
     role: z.enum(['super_admin', 'admin', 'editor', 'viewer']),
     password: z.string().optional(),
     password_confirmation: z.string().optional(),
@@ -37,7 +37,7 @@ const editSchema = z
       }
       return true
     },
-    { message: 'Password must be at least 8 characters', path: ['password'] },
+    { message: 'Kata sandi minimal 8 karakter', path: ['password'] },
   )
   .refine(
     (d) => {
@@ -46,7 +46,7 @@ const editSchema = z
       }
       return true
     },
-    { message: 'Passwords do not match', path: ['password_confirmation'] },
+    { message: 'Konfirmasi kata sandi tidak cocok', path: ['password_confirmation'] },
   )
 
 type CreateFormValues = z.infer<typeof createSchema>
@@ -150,7 +150,7 @@ export function UserFormModal({ user, onClose, onCreate, onUpdate }: UserFormMod
         {/* Header */}
         <div className="flex items-center justify-between border-b border-neutral-200 px-6 py-4">
           <h2 className="text-base font-semibold text-neutral-900">
-            {isEdit ? 'Edit User' : 'Create User'}
+            {isEdit ? 'Sunting Pengguna' : 'Tambah Pengguna'}
           </h2>
           <button
             type="button"
@@ -171,7 +171,7 @@ export function UserFormModal({ user, onClose, onCreate, onUpdate }: UserFormMod
           {/* Name */}
           <div>
             <label className="block text-sm font-medium text-neutral-700 mb-1" htmlFor="user-name">
-              Name <span className="text-red-500">*</span>
+              Nama <span className="text-red-500">*</span>
             </label>
             <input
               id="user-name"
@@ -213,14 +213,14 @@ export function UserFormModal({ user, onClose, onCreate, onUpdate }: UserFormMod
           {/* Role */}
           <div>
             <label className="block text-sm font-medium text-neutral-700 mb-1" htmlFor="user-role">
-              Role <span className="text-red-500">*</span>
+              Peran <span className="text-red-500">*</span>
             </label>
             <select
               id="user-role"
               className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-white"
               {...(isEdit ? editForm.register('role') : createForm.register('role'))}
             >
-              <option value="viewer">Viewer</option>
+              <option value="viewer">Pengamat</option>
               <option value="editor">Editor</option>
               <option value="admin">Admin</option>
               <option value="super_admin">Super Admin</option>
@@ -240,10 +240,10 @@ export function UserFormModal({ user, onClose, onCreate, onUpdate }: UserFormMod
               className="block text-sm font-medium text-neutral-700 mb-1"
               htmlFor="user-password"
             >
-              Password {!isEdit && <span className="text-red-500">*</span>}
+              Kata Sandi {!isEdit && <span className="text-red-500">*</span>}
             </label>
             {isEdit && (
-              <p className="text-xs text-neutral-500 mb-1">Leave blank to keep current password</p>
+              <p className="text-xs text-neutral-500 mb-1">Biarkan kosong jika tidak ingin mengubah kata sandi</p>
             )}
             <input
               id="user-password"
@@ -267,7 +267,7 @@ export function UserFormModal({ user, onClose, onCreate, onUpdate }: UserFormMod
               className="block text-sm font-medium text-neutral-700 mb-1"
               htmlFor="user-password-confirm"
             >
-              Confirm Password {!isEdit && <span className="text-red-500">*</span>}
+              Konfirmasi Kata Sandi {!isEdit && <span className="text-red-500">*</span>}
             </label>
             <input
               id="user-password-confirm"
@@ -297,7 +297,7 @@ export function UserFormModal({ user, onClose, onCreate, onUpdate }: UserFormMod
                 {...editForm.register('is_active')}
               />
               <label htmlFor="user-active" className="text-sm font-medium text-neutral-700">
-                Active account
+                Akun aktif
               </label>
             </div>
           )}
@@ -309,7 +309,7 @@ export function UserFormModal({ user, onClose, onCreate, onUpdate }: UserFormMod
               onClick={onClose}
               className="rounded-lg border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-50 transition-colors"
             >
-              Cancel
+              Batal
             </button>
             <button
               type="submit"
@@ -317,7 +317,7 @@ export function UserFormModal({ user, onClose, onCreate, onUpdate }: UserFormMod
               className="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-4 py-2 text-sm font-medium text-white hover:bg-primary-700 disabled:opacity-60 transition-colors"
             >
               {isSubmitting && <Loader2 size={14} className="animate-spin" />}
-              {isEdit ? 'Save Changes' : 'Create User'}
+              {isEdit ? 'Simpan Perubahan' : 'Buat Pengguna'}
             </button>
           </div>
         </form>

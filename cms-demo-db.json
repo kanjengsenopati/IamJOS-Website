@@ -1,0 +1,352 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "name": "SISWANTO",
+      "email": "admin@iamjos.id",
+      "password": "1234qwer",
+      "roles": [
+        "super_admin"
+      ],
+      "is_active": true,
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2026-12-23T04:05:52.405Z"
+    },
+    {
+      "id": 2,
+      "name": "Managing Editor",
+      "email": "editor@cms.local",
+      "password": "password",
+      "roles": [
+        "editor"
+      ],
+      "is_active": true,
+      "created_at": "2024-01-05T00:00:00Z",
+      "updated_at": "2024-01-05T00:00:00Z"
+    }
+  ],
+  "categories": [
+    {
+      "id": 1,
+      "name": "General",
+      "slug": "general",
+      "description": "Artikel umum dan informasi dasar platform."
+    },
+    {
+      "id": 2,
+      "name": "Technology",
+      "slug": "technology",
+      "description": "Arsitektur, infrastruktur, dan inovasi sistem jurnal."
+    },
+    {
+      "id": 3,
+      "name": "Editorial",
+      "slug": "editorial",
+      "description": "Tata kelola redaksi dan alur peer-review."
+    }
+  ],
+  "tags": [
+    {
+      "id": 1,
+      "name": "Welcome",
+      "slug": "welcome",
+      "description": "Pengantar dan informasi awal."
+    },
+    {
+      "id": 2,
+      "name": "News",
+      "slug": "news",
+      "description": "Kabar dan pengumuman terbaru."
+    },
+    {
+      "id": 3,
+      "name": "Update",
+      "slug": "update",
+      "description": "Catatan rilis dan pembaruan fitur."
+    }
+  ],
+  "pages": [
+    {
+      "id": 1,
+      "title": "About Us",
+      "slug": "about-us",
+      "content": null,
+      "builder_layout": {
+        "version": 1,
+        "blocks": [
+          {
+            "id": "block_1797999355666_6vnqdzxyd",
+            "type": "image",
+            "props": {
+              "media_id": 1,
+              "alt": "Image description",
+              "caption": "",
+              "padding": "medium"
+            }
+          }
+        ]
+      },
+      "status": "draft",
+      "meta_title": "About Us - IamJOS",
+      "meta_description": "Learn more about our scholarly publishing infrastructure and mission.",
+      "author": {
+        "id": 1,
+        "name": "Super Admin"
+      },
+      "published_at": null,
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2026-12-23T04:16:14.436Z"
+    },
+    {
+      "id": 2,
+      "title": "Editorial Policy",
+      "slug": "editorial-policy",
+      "content": null,
+      "builder_layout": null,
+      "status": "draft",
+      "meta_title": "Editorial Policy - IamJOS",
+      "meta_description": "Institutional governance and peer-review guidelines.",
+      "author": {
+        "id": 1,
+        "name": "Super Admin"
+      },
+      "published_at": null,
+      "created_at": "2024-01-02T00:00:00Z",
+      "updated_at": "2026-12-23T04:07:20.649Z"
+    }
+  ],
+  "posts": [
+    {
+      "id": 1,
+      "type": "blog",
+      "title": "Welcome to Our Blog",
+      "slug": "welcome-to-our-blog",
+      "content": "<h1>Welcome!</h1><p>This is our first scholarly publishing blog post.</p>",
+      "meta_title": "Welcome to Our Blog",
+      "meta_description": "Pengantar infrastruktur penerbitan ilmiah dan pembaruan platform IamJOS.",
+      "status": "published",
+      "featured_image": null,
+      "author": {
+        "id": 1,
+        "name": "Super Admin"
+      },
+      "categories": [
+        {
+          "id": 1,
+          "name": "General",
+          "slug": "general"
+        }
+      ],
+      "tags": [
+        {
+          "id": 1,
+          "name": "Welcome",
+          "slug": "welcome"
+        }
+      ],
+      "event_start_date": null,
+      "event_end_date": null,
+      "event_location": null,
+      "published_at": "2024-01-01T00:00:00Z",
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    },
+    {
+      "id": 2,
+      "type": "news",
+      "title": "Company News Update",
+      "slug": "company-news-update",
+      "content": "<h1>Latest News</h1><p>Here are the latest updates on our publishing ecosystem.</p>",
+      "meta_title": "Company News Update",
+      "meta_description": "Pembaruan resmi seputar pengembangan ekosistem dan rilis platform IamJOS.",
+      "status": "published",
+      "featured_image": null,
+      "author": {
+        "id": 1,
+        "name": "Super Admin"
+      },
+      "categories": [
+        {
+          "id": 2,
+          "name": "Technology",
+          "slug": "technology"
+        }
+      ],
+      "tags": [
+        {
+          "id": 2,
+          "name": "News",
+          "slug": "news"
+        }
+      ],
+      "event_start_date": null,
+      "event_end_date": null,
+      "event_location": null,
+      "published_at": "2024-01-02T00:00:00Z",
+      "created_at": "2024-01-02T00:00:00Z",
+      "updated_at": "2024-01-02T00:00:00Z"
+    },
+    {
+      "id": 3,
+      "type": "event",
+      "title": "Annual Conference 2024",
+      "slug": "annual-conference-2024",
+      "content": "<h1>Join Us!</h1><p>Annual scholarly publishing & editorial governance conference.</p>",
+      "meta_title": "Annual Conference 2024",
+      "meta_description": "Konferensi tahunan pengelolaan jurnal ilmiah dan tata kelola editorial.",
+      "status": "published",
+      "featured_image": null,
+      "author": {
+        "id": 1,
+        "name": "Super Admin"
+      },
+      "categories": [
+        {
+          "id": 3,
+          "name": "Editorial",
+          "slug": "editorial"
+        }
+      ],
+      "tags": [
+        {
+          "id": 3,
+          "name": "Update",
+          "slug": "update"
+        }
+      ],
+      "event_start_date": "2024-06-15T09:00:00Z",
+      "event_end_date": "2024-06-15T17:00:00Z",
+      "event_location": "Convention Center, Jakarta",
+      "published_at": "2024-01-03T00:00:00Z",
+      "created_at": "2024-01-03T00:00:00Z",
+      "updated_at": "2024-01-03T00:00:00Z"
+    }
+  ],
+  "media": [
+    {
+      "id": 1,
+      "original_filename": "001.jpg",
+      "file_path": "/uploads/1797999332267-001.jpg",
+      "file_url": "/uploads/1797999332267-001.jpg",
+      "thumbnail_300": "/uploads/1797999332267-001.jpg",
+      "thumbnail_800": "/uploads/1797999332267-001.jpg",
+      "thumbnail_300_url": "/uploads/1797999332267-001.jpg",
+      "thumbnail_800_url": "/uploads/1797999332267-001.jpg",
+      "file_size": 236833,
+      "mime_type": "image/jpeg",
+      "uploader_id": 1,
+      "created_at": "2026-12-23T04:15:32.268Z"
+    }
+  ],
+  "menus": [
+    {
+      "id": 1,
+      "name": "Navigasi Utama Header",
+      "position": "header",
+      "items": [
+        {
+          "id": 101,
+          "menu_id": 1,
+          "parent_id": null,
+          "label": "About",
+          "url": "/#about",
+          "sort_order": 1,
+          "children": []
+        },
+        {
+          "id": 102,
+          "menu_id": 1,
+          "parent_id": null,
+          "label": "Capabilities",
+          "url": "/#capabilities",
+          "sort_order": 2,
+          "children": []
+        },
+        {
+          "id": 103,
+          "menu_id": 1,
+          "parent_id": null,
+          "label": "Architecture",
+          "url": "/#architecture",
+          "sort_order": 3,
+          "children": []
+        },
+        {
+          "id": 104,
+          "menu_id": 1,
+          "parent_id": null,
+          "label": "Blog",
+          "url": "/blog",
+          "sort_order": 4,
+          "children": []
+        },
+        {
+          "id": 105,
+          "menu_id": 1,
+          "parent_id": null,
+          "label": "News",
+          "url": "/news",
+          "sort_order": 5,
+          "children": []
+        }
+      ],
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    },
+    {
+      "id": 2,
+      "name": "Menu Footer Platform",
+      "position": "footer",
+      "items": [
+        {
+          "id": 201,
+          "menu_id": 2,
+          "parent_id": null,
+          "label": "About IamJOS",
+          "url": "/#about",
+          "sort_order": 1,
+          "children": []
+        },
+        {
+          "id": 202,
+          "menu_id": 2,
+          "parent_id": null,
+          "label": "Platform Capabilities",
+          "url": "/#capabilities",
+          "sort_order": 2,
+          "children": []
+        },
+        {
+          "id": 203,
+          "menu_id": 2,
+          "parent_id": null,
+          "label": "Technology & Architecture",
+          "url": "/#architecture",
+          "sort_order": 3,
+          "children": []
+        },
+        {
+          "id": 204,
+          "menu_id": 2,
+          "parent_id": null,
+          "label": "Publishing Ecosystem",
+          "url": "/#ecosystem",
+          "sort_order": 4,
+          "children": []
+        }
+      ],
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    }
+  ],
+  "settings": {
+    "site_name": "IamJOS",
+    "site_tagline": "Scholarly Infrastructure",
+    "site_description": "Scholarly publishing technology infrastructure designed to support academic journal management, structured editorial workflows, and institutional publishing operations.",
+    "contact_email": "editorial@iamjos.id",
+    "footer_copyright": "IamJOS. Scholarly Publishing Infrastructure.",
+    "maintenance_mode": false,
+    "updated_at": "2026-12-23T04:06:50.306Z"
+  },
+  "faqs": []
+}

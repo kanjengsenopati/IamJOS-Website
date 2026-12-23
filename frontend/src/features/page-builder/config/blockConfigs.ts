@@ -80,6 +80,12 @@ export const blockConfigs: BlockConfig[] = [
     label: 'Gallery',
     fields: [
       {
+        key: 'media_ids',
+        type: 'media-multi',
+        label: 'Gallery Images',
+        required: true,
+      },
+      {
         key: 'columns',
         type: 'select',
         label: 'Columns',

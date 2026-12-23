@@ -14,8 +14,7 @@ export const ImageBlock: React.FC<ImageBlockComponentProps> = ({
   caption,
   padding,
 }) => {
-  // In a real app, you'd fetch the image URL from the media API using media_id
-  const imageUrl = media_id ? `/api/media/${media_id}` : null;
+  const imageUrl = media_id && media_id > 0 ? `/api/media/${media_id}/file` : null;
 
   return (
     <div className={cn('max-w-4xl mx-auto px-4', getPaddingClass(padding))}>

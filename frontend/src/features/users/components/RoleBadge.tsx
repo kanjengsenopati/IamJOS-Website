@@ -12,7 +12,7 @@ const roleLabels: Record<UserRole, string> = {
   super_admin: 'Super Admin',
   admin: 'Admin',
   editor: 'Editor',
-  viewer: 'Viewer',
+  viewer: 'Pengamat',
 }
 
 export function RoleBadge({ role }: { role: UserRole }) {

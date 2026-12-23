@@ -20,5 +20,10 @@ export const categoryService = {
       .post<{ success: boolean; data: Category }>(BASE, payload)
       .then((r) => r.data.data),
 
+  update: (id: number, payload: Partial<CreateCategoryPayload>) =>
+    apiClient
+      .put<{ success: boolean; data: Category }>(`${BASE}/${id}`, payload)
+      .then((r) => r.data.data),
+
   delete: (id: number) => apiClient.delete(`${BASE}/${id}`),
 }

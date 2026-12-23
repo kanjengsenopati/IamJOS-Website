@@ -109,7 +109,6 @@ class RolesAndPermissionsSeeder extends Seeder
             'taxonomy.view',
             'taxonomy.create',
             'taxonomy.edit',
-            'taxonomy.delete',
             'dashboard.view',
         ];
         $editor = Role::firstOrCreate(['name' => 'editor', 'guard_name' => $guard]);

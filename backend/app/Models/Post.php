@@ -12,6 +12,7 @@ class Post extends Model
         'type',
         'title',
         'slug',
+        'excerpt',
         'content',
         'status',
         'featured_image_id',

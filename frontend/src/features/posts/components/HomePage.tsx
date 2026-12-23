@@ -1,414 +1,771 @@
-import React, { useState } from 'react'
-import { useHomepageConfig } from '@/features/homepage/hooks/useHomepage'
-import { usePostList } from '@/features/posts/hooks/usePosts'
-import { LoadingSpinner } from '@/shared/components/ui/LoadingSpinner'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
+import {
+  ArrowRight,
+  CheckCircle2,
+  ChevronDown,
+  Layers,
+  Loader2,
+  ShieldCheck,
+  Workflow,
+} from 'lucide-react'
 import { publicApiClient } from '@/api/client'
+import { ENDPOINTS } from '@/api/endpoints'
+import { useHomepageConfig } from '@/features/homepage/hooks/useHomepage'
+import { HeroSection } from '@/features/homepage/components/HeroSection'
+import { BlockRenderer } from '@/features/page-builder/components/BlockRenderer'
+import type { PageBuilderBlock } from '@/features/page-builder/types'
+import { LoadingSpinner } from '@/shared/components/ui/LoadingSpinner'
+import { useScrollReveal } from '@/shared/hooks/useScrollReveal'
+import { getCurrentLang, pickLocalized } from '@/i18n'
+import { getPublicPostPath } from '@/shared/utils/mediaUrl'
+import type { CapabilityStatus, FaqItem, PostData } from '@/shared/types'
 
-interface FaqData {
-  id: number
-  question: string
-  answer: string
+function statusBadgeClasses(status: CapabilityStatus) {
+  if (status === 'Verified (CMS Layer)') {
+    return 'border-[#3C7892]/40 bg-[#3C7892]/10 text-[#101D35]'
+  }
+  if (status === 'Engine Scope (Pending Verification)') {
+    return 'border-[#B49A68]/50 bg-[#B49A68]/10 text-[#101D35]'
+  }
+  return 'border-[#A7B5C4]/60 bg-white text-slate-700'
 }
 
+const ARCH_ICONS = [ShieldCheck, Layers, Workflow]
+const ECOSYSTEM_BORDERS = ['border-[#101D35]', 'border-[#3C7892]', 'border-[#B49A68]']
+
 export default function HomePage() {
-  const [openFaq, setOpenFaq] = useState<number | null>(null)
-  const { data: homepageConfig, isLoading: isLoadingHomepage } = useHomepageConfig()
-  const { data: posts, isLoading: isLoadingPosts } = usePostList()
-  
-  // Fetch FAQs
-  const { data: faqs, isLoading: isLoadingFaqs } = useQuery({
-    queryKey: ['faqs'],
+  const { t, i18n } = useTranslation()
+  const lang = getCurrentLang(i18n.language)
+  const pageContainerRef = useRef<HTMLDivElement | null>(null)
+
+  const { data: homepageConfig, isLoading: isHomepageLoading } = useHomepageConfig()
+
+  const { data: posts } = useQuery({
+    queryKey: ['public-home-posts'],
     queryFn: () =>
       publicApiClient
-        .get<{ success: boolean; data: FaqData[] }>('/faqs')
-        .then((res) => res.data.data),
+        .get<{ success: boolean; data: { data: PostData[] } }>(ENDPOINTS.PUBLIC.POSTS, {
+          params: { per_page: 6 },
+        })
+        .then((res) => res.data.data)
+        .catch(() => ({ data: [] as PostData[] })),
   })
 
-  if (isLoadingHomepage || isLoadingPosts) {
+  const { data: faqs } = useQuery({
+    queryKey: ['public-faqs'],
+    queryFn: () =>
+      publicApiClient
+        .get<{ success: boolean; data: FaqItem[] }>(ENDPOINTS.PUBLIC.FAQS)
+        .then((res) => res.data.data)
+        .catch(() => [] as FaqItem[]),
+  })
+
+  const sections =
+    homepageConfig?.sections_config?.[lang] ?? homepageConfig?.sections_config?.id ?? null
+  const visibility = homepageConfig?.sections_config?.visibility
+
+  const isVisible = (key: keyof NonNullable<typeof visibility>) =>
+    visibility ? visibility[key] !== false : true
+
+  useScrollReveal(pageContainerRef, [lang, homepageConfig?.updated_at, posts?.data?.length, faqs?.length])
+
+  const defaultRole = sections?.demo?.roles?.[0] ?? ''
+  const [demoForm, setDemoForm] = useState({
+    name: '',
+    institution: '',
+    role: defaultRole,
+    email: '',
+    notes: '',
+  })
+  const [submittedName, setSubmittedName] = useState<{ name: string; institution: string } | null>(
+    null,
+  )
+  const [openFaqId, setOpenFaqId] = useState<number | null>(null)
+
+  useEffect(() => {
+    if (faqs && faqs.length > 0 && openFaqId === null) {
+      setOpenFaqId(faqs[0].id)
+    }
+  }, [faqs, openFaqId])
+
+  useEffect(() => {
+    const roles = sections?.demo?.roles ?? []
+    if (roles.length > 0 && !roles.includes(demoForm.role)) {
+      setDemoForm((prev) => ({ ...prev, role: roles[0] }))
+    }
+  }, [sections?.demo?.roles, demoForm.role])
+
+  const demoMutation = useMutation({
+    mutationFn: (payload: typeof demoForm) =>
+      publicApiClient
+        .post(ENDPOINTS.PUBLIC.DEMO_REQUESTS, payload)
+        .then((res) => res.data),
+    onSuccess: () => {
+      setSubmittedName({ name: demoForm.name, institution: demoForm.institution })
+      setDemoForm({
+        name: '',
+        institution: '',
+        role: defaultRole,
+        email: '',
+        notes: '',
+      })
+    },
+  })
+
+  const handleDemoSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!demoForm.name.trim() || !demoForm.institution.trim() || !demoForm.email.trim()) {
+      return
+    }
+    demoMutation.mutate(demoForm)
+  }
+
+  if (isHomepageLoading && !homepageConfig) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-[60vh] flex items-center justify-center bg-[#F6F7F5]">
         <LoadingSpinner size="lg" />
       </div>
     )
   }
 
+  // Hybrid Override: If Page Builder layout has blocks, render Page Builder blocks exclusively
+  const builderBlocks = homepageConfig?.builder_layout?.blocks as PageBuilderBlock[] | undefined
+  if (builderBlocks && builderBlocks.length > 0) {
+    return (
+      <div className="bg-[#F6F7F5] text-[#101D35]">
+        {builderBlocks.map((block) => (
+          <BlockRenderer key={block.id} block={block} />
+        ))}
+      </div>
+    )
+  }
+
   return (
-    <div className="min-h-screen bg-white">
-      {/* Hero Section */}
-      <section className="relative bg-gradient-to-br from-blue-50 to-indigo-100 py-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto text-center">
-          <h1 className="text-4xl md:text-6xl font-bold text-gray-900 mb-6">
-            {homepageConfig?.hero_title || 'IamJOS - Integrated Management of Journal System'}
-          </h1>
-          <p className="text-xl md:text-2xl text-gray-600 mb-8 max-w-4xl mx-auto">
-            {homepageConfig?.hero_subtitle || 'Platform manajemen jurnal ilmiah modern dengan teknologi AI untuk publikasi berkualitas tinggi'}
-          </p>
-          {homepageConfig?.hero_cta_label && (
-            <Link
-              to={homepageConfig.hero_cta_url || '/'}
-              className="inline-block bg-blue-600 text-white font-semibold py-4 px-8 rounded-xl text-lg hover:bg-blue-700 transition-colors shadow-lg"
-            >
-              {homepageConfig.hero_cta_label}
-            </Link>
-          )}
-        </div>
-      </section>
+    <div ref={pageContainerRef} className="bg-[#F6F7F5] text-[#101D35]">
+      {/* 1. HERO / BRAND STATEMENT */}
+      {isVisible('hero') && <HeroSection config={homepageConfig} lang={lang} />}
 
-      {/* Features Section */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-white">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-              Fitur Unggulan IamJOS
-            </h2>
-            <p className="text-lg text-gray-600">
-              Teknologi terdepan untuk manajemen jurnal ilmiah yang profesional
-            </p>
-          </div>
-          
-          <div className="grid md:grid-cols-3 gap-8">
-            {homepageConfig?.feature_block_1_enabled && (
-              <div className="text-center p-6 rounded-xl bg-blue-50 border border-blue-100">
-                <div className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-                  </svg>
-                </div>
-                <h3 className="text-xl font-semibold text-gray-900 mb-3">
-                  {homepageConfig.feature_block_1_title}
-                </h3>
-                <p className="text-gray-600">
-                  {homepageConfig.feature_block_1_desc}
-                </p>
+      {/* 2. ABOUT */}
+      {isVisible('about') && sections?.about && (
+        <section id="about" className="border-b border-[#A7B5C4]/40 bg-white py-20">
+          <div className="mx-auto max-w-7xl px-5">
+            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+              <div className="lg:col-span-4">
+                {sections.about.eyebrow && (
+                  <p className="text-[11px] font-bold uppercase tracking-[-0.015em] text-[#3C7892] mb-2">
+                    {sections.about.eyebrow}
+                  </p>
+                )}
+                <h2 className="font-serif text-3xl font-medium leading-tight tracking-[-0.02em] text-[#101D35]">
+                  {sections.about.title}
+                </h2>
               </div>
-            )}
-
-            {homepageConfig?.feature_block_2_enabled && (
-              <div className="text-center p-6 rounded-xl bg-green-50 border border-green-100">
-                <div className="w-16 h-16 bg-green-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                  </svg>
-                </div>
-                <h3 className="text-xl font-semibold text-gray-900 mb-3">
-                  {homepageConfig.feature_block_2_title}
-                </h3>
-                <p className="text-gray-600">
-                  {homepageConfig.feature_block_2_desc}
-                </p>
+              <div className="lg:col-span-8 space-y-5 text-base leading-relaxed tracking-[-0.015em] text-slate-700">
+                {sections.about.paragraphs.map((paragraph, index) => (
+                  <p key={index}>{paragraph}</p>
+                ))}
               </div>
-            )}
-
-            {homepageConfig?.feature_block_3_enabled && (
-              <div className="text-center p-6 rounded-xl bg-purple-50 border border-purple-100">
-                <div className="w-16 h-16 bg-purple-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                  </svg>
-                </div>
-                <h3 className="text-xl font-semibold text-gray-900 mb-3">
-                  {homepageConfig.feature_block_3_title}
-                </h3>
-                <p className="text-gray-600">
-                  {homepageConfig.feature_block_3_desc}
-                </p>
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* Latest Articles Section - Premium Design */}
-      <section className="py-24 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-gray-50 via-white to-blue-50">
-        <div className="max-w-7xl mx-auto">
-          {/* Section Header */}
-          <div className="text-center mb-16">
-            <div className="inline-flex items-center px-4 py-2 bg-blue-100 text-blue-800 text-sm font-medium rounded-full mb-4">
-              📰 Latest Updates
             </div>
-            <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
-              Berita & Pengumuman Terbaru
-            </h2>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
-              Dapatkan informasi terkini tentang sistem IamJOS, perkembangan dunia publikasi ilmiah, 
-              dan panduan terbaru untuk peneliti dan penulis.
-            </p>
           </div>
+        </section>
+      )}
 
-          {/* Featured Articles Grid */}
-          <div className="grid lg:grid-cols-3 gap-8 mb-12">
-            {posts?.data?.slice(0, 3).map((post, index) => (
-              <article 
-                key={post.id} 
-                className={`group relative bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-500 overflow-hidden border border-gray-100 ${
-                  index === 0 ? 'lg:col-span-2 lg:row-span-2' : ''
-                }`}
-              >
-                {/* Card Header with Category Badge */}
-                <div className="relative p-6 pb-4">
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center gap-3">
-                      <span className={`text-xs font-semibold px-3 py-1 rounded-full ${
-                        index === 0 
-                          ? 'bg-blue-100 text-blue-800' 
-                          : index === 1 
-                          ? 'bg-green-100 text-green-800' 
-                          : 'bg-purple-100 text-purple-800'
-                      }`}>
-                        {post.categories?.[0]?.name || 'Journal'}
-                      </span>
-                      {index === 0 && (
-                        <span className="text-xs font-semibold px-3 py-1 bg-amber-100 text-amber-800 rounded-full">
-                          Featured
-                        </span>
-                      )}
-                    </div>
-                    <div className="text-sm text-gray-500 flex items-center gap-1">
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                      </svg>
-                      {new Date(post.published_at || post.created_at).toLocaleDateString('id-ID', {
-                        day: 'numeric',
-                        month: 'short',
-                        year: 'numeric'
-                      })}
-                    </div>
+      {/* 3. THE PUBLISHING CHALLENGES */}
+      {isVisible('challenges') && sections?.challenges && (
+        <section className="border-b border-[#A7B5C4]/40 py-20">
+          <div className="mx-auto max-w-7xl px-5">
+            <div className="mb-12 max-w-4xl">
+              {sections.challenges.eyebrow && (
+                <p className="text-[11px] font-bold uppercase tracking-[-0.015em] text-[#3C7892] mb-2">
+                  {sections.challenges.eyebrow}
+                </p>
+              )}
+              <h2 className="font-serif text-3xl font-medium leading-tight tracking-[-0.02em] text-[#101D35]">
+                {sections.challenges.title}
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
+              {sections.challenges.items.map((item, idx) => (
+                <div
+                  key={`${item.num}-${idx}`}
+                  className="iamjos-card-premium iamjos-reveal bg-white p-6"
+                  style={{ transitionDelay: `${idx * 70}ms` }}
+                >
+                  <div className="flex items-start gap-3 mb-3 min-w-0">
+                    <span className="iamjos-card-badge inline-flex h-8 w-8 shrink-0 items-center justify-center border border-[#3C7892]/40 bg-[#3C7892]/10 font-serif text-sm font-semibold tabular-nums text-[#3C7892]">
+                      {item.num}
+                    </span>
+                    <h3 className="text-base font-semibold leading-snug tracking-[-0.02em] text-[#101D35] pt-0.5 min-w-0">
+                      {item.title}
+                    </h3>
                   </div>
-                  
-                  <h3 className={`font-bold text-gray-900 mb-4 group-hover:text-blue-600 transition-colors line-clamp-2 ${
-                    index === 0 ? 'text-2xl md:text-3xl' : 'text-xl'
-                  }`}>
-                    <Link to={`/${post.slug}`} className="stretched-link">
-                      {post.title}
-                    </Link>
-                  </h3>
-                  
-                  <p className={`text-gray-600 leading-relaxed mb-6 ${
-                    index === 0 ? 'text-lg line-clamp-4' : 'text-base line-clamp-3'
-                  }`}>
-                    {post.meta_description || 
-                     post.content?.replace(/<[^>]*>/g, '').substring(0, index === 0 ? 200 : 120) + '...' ||
-                     'Baca selengkapnya untuk informasi lebih detail tentang topik ini.'}
+                  <p className="text-sm leading-relaxed tracking-[-0.015em] text-slate-700">
+                    {item.body}
                   </p>
                 </div>
-
-                {/* Card Footer */}
-                <div className="px-6 pb-6">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
-                        <span className="text-white text-xs font-bold">
-                          {post.author?.name?.charAt(0) || 'A'}
-                        </span>
-                      </div>
-                      <div>
-                        <p className="text-sm font-medium text-gray-900">
-                          {post.author?.name || 'IamJOS Team'}
-                        </p>
-                        <p className="text-xs text-gray-500">Author</p>
-                      </div>
-                    </div>
-                    
-                    <div className="flex items-center gap-2">
-                      {post.tags && post.tags.slice(0, index === 0 ? 3 : 2).map((tag) => (
-                        <span key={tag.id} className="text-xs text-gray-500 bg-gray-100 hover:bg-gray-200 transition-colors px-2 py-1 rounded-md">
-                          #{tag.name}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Read More Button */}
-                  <div className="mt-4">
-                    <Link 
-                      to={`/${post.slug}`}
-                      className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 font-medium text-sm group-hover:gap-3 transition-all"
-                    >
-                      Baca Selengkapnya
-                      <svg className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                      </svg>
-                    </Link>
-                  </div>
-                </div>
-
-                {/* Hover Gradient Overlay */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/0 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-              </article>
-            ))}
-          </div>
-
-          {/* Quick Access Cards */}
-          <div className="grid md:grid-cols-3 gap-6 mb-12">
-            <div className="bg-gradient-to-br from-blue-500 to-blue-600 p-8 rounded-2xl text-white shadow-lg hover:shadow-xl transition-all duration-300 group">
-              <div className="flex items-center gap-4 mb-4">
-                <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
-                  <span className="text-2xl">📚</span>
-                </div>
-                <h3 className="text-xl font-bold">Panduan Penulis</h3>
-              </div>
-              <p className="text-blue-100 mb-6 leading-relaxed">
-                Pelajari langkah-langkah lengkap untuk mengirimkan manuscript Anda dengan benar
-              </p>
-              <Link 
-                to="/page/author-guidelines" 
-                className="inline-flex items-center gap-2 text-white font-medium hover:gap-3 transition-all group-hover:underline"
-              >
-                Lihat Panduan
-                <svg className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                </svg>
-              </Link>
-            </div>
-            
-            <div className="bg-gradient-to-br from-green-500 to-green-600 p-8 rounded-2xl text-white shadow-lg hover:shadow-xl transition-all duration-300 group">
-              <div className="flex items-center gap-4 mb-4">
-                <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
-                  <span className="text-2xl">🔬</span>
-                </div>
-                <h3 className="text-xl font-bold">Peer Review</h3>
-              </div>
-              <p className="text-green-100 mb-6 leading-relaxed">
-                Pahami proses review jurnal kami yang komprehensif dan transparan
-              </p>
-              <Link 
-                to="/page/peer-review-policy" 
-                className="inline-flex items-center gap-2 text-white font-medium hover:gap-3 transition-all group-hover:underline"
-              >
-                Pelajari Review
-                <svg className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                </svg>
-              </Link>
-            </div>
-            
-            <div className="bg-gradient-to-br from-purple-500 to-purple-600 p-8 rounded-2xl text-white shadow-lg hover:shadow-xl transition-all duration-300 group">
-              <div className="flex items-center gap-4 mb-4">
-                <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
-                  <span className="text-2xl">🌐</span>
-                </div>
-                <h3 className="text-xl font-bold">Open Access</h3>
-              </div>
-              <p className="text-purple-100 mb-6 leading-relaxed">
-                Ketahui kebijakan akses terbuka dan manfaatnya untuk penelitian
-              </p>
-              <Link 
-                to="/page/open-access-policy" 
-                className="inline-flex items-center gap-2 text-white font-medium hover:gap-3 transition-all group-hover:underline"
-              >
-                Baca Kebijakan
-                <svg className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                </svg>
-              </Link>
-            </div>
-          </div>
-
-          {/* View All Articles Button */}
-          {posts?.data && posts.data.length > 3 && (
-            <div className="text-center">
-              <Link 
-                to="/articles"
-                className="inline-flex items-center gap-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold px-8 py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 group"
-              >
-                <span>Lihat Semua Artikel</span>
-                <div className="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center">
-                  <svg className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                  </svg>
-                </div>
-              </Link>
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* FAQ Section */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-white">
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-              Frequently Asked Questions
-            </h2>
-            <p className="text-lg text-gray-600">
-              Pertanyaan yang sering diajukan tentang sistem IamJOS
-            </p>
-          </div>
-
-          {isLoadingFaqs ? (
-            <div className="flex justify-center">
-              <LoadingSpinner size="md" />
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {faqs?.slice(0, 6).map((faq) => (
-                <div key={faq.id} className="border border-gray-200 rounded-xl overflow-hidden">
-                  <button
-                    onClick={() => setOpenFaq(openFaq === faq.id ? null : faq.id)}
-                    className="w-full px-6 py-4 text-left bg-gray-50 hover:bg-gray-100 transition-colors flex items-center justify-between"
-                  >
-                    <span className="font-medium text-gray-900">{faq.question}</span>
-                    <svg
-                      className={`w-5 h-5 text-gray-500 transition-transform ${
-                        openFaq === faq.id ? 'rotate-180' : ''
-                      }`}
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                    </svg>
-                  </button>
-                  {openFaq === faq.id && (
-                    <div className="px-6 py-4 bg-white">
-                      <p className="text-gray-600 leading-relaxed">{faq.answer}</p>
-                    </div>
-                  )}
-                </div>
               ))}
-              
-              {faqs && faqs.length > 6 && (
-                <div className="text-center mt-8">
-                  <Link 
-                    to="/faqs"
-                    className="inline-block text-blue-600 font-medium hover:text-blue-700"
-                  >
-                    Lihat Semua FAQ →
-                  </Link>
-                </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 4. PLATFORM CAPABILITIES */}
+      {isVisible('capabilities') && sections?.capabilities && (
+        <section id="capabilities" className="border-b border-[#A7B5C4]/40 bg-white py-20">
+          <div className="mx-auto max-w-7xl px-5">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+              <div className="max-w-4xl">
+                {sections.capabilities.eyebrow && (
+                  <p className="text-[11px] font-bold uppercase tracking-[-0.015em] text-[#3C7892] mb-2">
+                    {sections.capabilities.eyebrow}
+                  </p>
+                )}
+                <h2 className="font-serif text-3xl font-medium leading-tight tracking-[-0.02em] text-[#101D35]">
+                  {sections.capabilities.title}
+                </h2>
+              </div>
+              {sections.capabilities.note && (
+                <p className="max-w-md text-xs leading-relaxed tracking-[-0.015em] text-slate-600 border-l-2 border-[#B49A68] pl-3">
+                  {sections.capabilities.note}
+                </p>
               )}
             </div>
-          )}
-        </div>
-      </section>
 
-      {/* CTA Section */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-blue-600">
-        <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
-            Siap Mempublikasikan Penelitian Anda?
-          </h2>
-          <p className="text-xl text-blue-100 mb-8">
-            Bergabunglah dengan ribuan researcher yang telah mempercayai IamJOS untuk publikasi jurnal berkualitas tinggi.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link 
-              to="/author-guidelines"
-              className="inline-block bg-white text-blue-600 font-semibold py-3 px-6 rounded-xl hover:bg-gray-100 transition-colors"
-            >
-              Panduan Penulis
-            </Link>
-            <Link 
-              to="/about-iamjos"
-              className="inline-block border-2 border-white text-white font-semibold py-3 px-6 rounded-xl hover:bg-white hover:text-blue-600 transition-colors"
-            >
-              Pelajari Lebih Lanjut
-            </Link>
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+              {sections.capabilities.items.map((cap, idx) => (
+                <div
+                  key={`${cap.code}-${idx}`}
+                  className="iamjos-card-premium iamjos-reveal flex flex-col justify-between bg-[#F6F7F5]/65 p-6"
+                  style={{ transitionDelay: `${(idx % 4) * 65}ms` }}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-3 mb-3 min-w-0">
+                      <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                        <span className="iamjos-card-badge inline-flex h-7 px-2 shrink-0 items-center justify-center border border-[#3C7892]/40 bg-[#3C7892]/10 text-[11px] font-bold tabular-nums tracking-[-0.015em] text-[#3C7892]">
+                          {cap.code}
+                        </span>
+                        <h3
+                          className="text-base font-semibold tracking-[-0.02em] text-[#101D35] whitespace-nowrap truncate"
+                          title={cap.title}
+                        >
+                          {cap.title}
+                        </h3>
+                      </div>
+                      <span
+                        className={`border px-2.5 py-0.5 text-[11px] font-semibold tracking-[-0.015em] whitespace-nowrap shrink-0 ${statusBadgeClasses(
+                          cap.status,
+                        )}`}
+                        title={cap.status}
+                      >
+                        {cap.status}
+                      </span>
+                    </div>
+                    <p className="text-sm leading-relaxed tracking-[-0.015em] text-slate-700">
+                      {cap.description}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
+
+      {/* 5. TECHNOLOGY & ARCHITECTURE */}
+      {isVisible('architecture') && sections?.architecture && (
+        <section id="architecture" className="border-b border-[#A7B5C4]/40 py-20">
+          <div className="mx-auto max-w-7xl px-5">
+            <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center">
+              <div className="lg:col-span-6">
+                {sections.architecture.eyebrow && (
+                  <p className="text-[11px] font-bold uppercase tracking-[-0.015em] text-[#3C7892] mb-2">
+                    {sections.architecture.eyebrow}
+                  </p>
+                )}
+                <h2 className="font-serif text-3xl font-medium leading-tight tracking-[-0.02em] text-[#101D35] mb-5">
+                  {sections.architecture.title}
+                </h2>
+                <p className="text-sm sm:text-base leading-relaxed tracking-[-0.015em] text-slate-700 mb-6">
+                  {sections.architecture.description}
+                </p>
+                <ul className="space-y-4">
+                  {sections.architecture.pillars.map((pillar, idx) => {
+                    const Icon = ARCH_ICONS[idx % ARCH_ICONS.length]
+                    return (
+                      <li key={idx} className="flex items-start gap-3">
+                        <Icon className="w-5 h-5 text-[#3C7892] shrink-0 mt-0.5" />
+                        <div>
+                          <h3 className="text-sm font-semibold text-[#101D35]">{pillar.title}</h3>
+                          <p className="text-sm text-slate-700">{pillar.body}</p>
+                        </div>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </div>
+
+              {/* Conceptual System Separation */}
+              <div className="lg:col-span-6 iamjos-card-premium iamjos-reveal bg-white p-6 sm:p-8">
+                {sections.architecture.diagram_title && (
+                  <p className="text-[11px] font-bold uppercase tracking-[-0.015em] text-slate-600 mb-4">
+                    {sections.architecture.diagram_title}
+                  </p>
+                )}
+                <div className="space-y-3 text-sm">
+                  {sections.architecture.layers.map((layer, idx) => (
+                    <div key={idx} className="space-y-3">
+                      <div
+                        className={
+                          layer.style === 'dark'
+                            ? 'border border-[#101D35] bg-[#101D35] p-4 text-[#F6F7F5]'
+                            : layer.style === 'accent'
+                              ? 'border border-[#3C7892] bg-[#F6F7F5] p-4 text-[#101D35]'
+                              : 'border border-dashed border-[#A7B5C4] bg-white p-4 text-[#101D35]'
+                        }
+                      >
+                        <span
+                          className={`text-[10px] font-bold uppercase tracking-[-0.015em] block ${
+                            layer.style === 'dark'
+                              ? 'text-[#B49A68]'
+                              : layer.style === 'accent'
+                                ? 'text-[#3C7892]'
+                                : 'text-slate-600'
+                          }`}
+                        >
+                          {layer.badge}
+                        </span>
+                        <span
+                          className={
+                            layer.style === 'dashed'
+                              ? 'font-medium text-slate-700'
+                              : 'font-semibold'
+                          }
+                        >
+                          {layer.items}
+                        </span>
+                      </div>
+                      {layer.connector && (
+                        <div
+                          className={`flex justify-center text-xs font-semibold ${
+                            idx === 0 ? 'text-[#3C7892]' : 'text-slate-600'
+                          }`}
+                        >
+                          {layer.connector}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 6. SCHOLARLY PUBLISHING ECOSYSTEM */}
+      {isVisible('ecosystem') && sections?.ecosystem && (
+        <section id="ecosystem" className="border-b border-[#A7B5C4]/40 bg-white py-20">
+          <div className="mx-auto max-w-7xl px-5">
+            <div className="mb-12 max-w-4xl">
+              {sections.ecosystem.eyebrow && (
+                <p className="text-[11px] font-bold uppercase tracking-[-0.015em] text-[#3C7892] mb-2">
+                  {sections.ecosystem.eyebrow}
+                </p>
+              )}
+              <h2 className="font-serif text-3xl font-medium leading-tight tracking-[-0.02em] text-[#101D35]">
+                {sections.ecosystem.title}
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+              {sections.ecosystem.cards.map((card, idx) => (
+                <div
+                  key={idx}
+                  className={`iamjos-card-premium iamjos-reveal bg-white p-6 border-t-2 ${ECOSYSTEM_BORDERS[idx % ECOSYSTEM_BORDERS.length]}`}
+                  style={{ transitionDelay: `${idx * 75}ms` }}
+                >
+                  <h3 className="text-base font-semibold text-[#101D35] mb-2">{card.title}</h3>
+                  <p className="text-sm leading-relaxed text-slate-700">{card.body}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 7. WHY IAMJOS + LATEST CMS PUBLICATIONS + FAQS */}
+      {(isVisible('why') || isVisible('publications') || isVisible('faq')) && (
+        <section className="border-b border-[#A7B5C4]/40 py-20">
+          <div className="mx-auto max-w-7xl px-5">
+            {isVisible('why') && sections?.why && (
+              <>
+                <div className="mb-12 max-w-4xl">
+                  {sections.why.eyebrow && (
+                    <p className="text-[11px] font-bold uppercase tracking-[-0.015em] text-[#3C7892] mb-2">
+                      {sections.why.eyebrow}
+                    </p>
+                  )}
+                  <h2 className="font-serif text-3xl font-medium leading-tight tracking-[-0.02em] text-[#101D35]">
+                    {sections.why.title}
+                  </h2>
+                </div>
+
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-3 mb-16">
+                  {sections.why.cards.map((card, idx) => (
+                    <div
+                      key={idx}
+                      className="iamjos-card-premium iamjos-reveal bg-white p-6"
+                      style={{ transitionDelay: `${idx * 75}ms` }}
+                    >
+                      <h3 className="text-base font-semibold text-[#101D35] mb-2">{card.title}</h3>
+                      <p className="text-sm leading-relaxed text-slate-700">{card.body}</p>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+
+            {/* Dynamic Published Updates from CMS */}
+            {isVisible('publications') && posts?.data && posts.data.length > 0 && (
+              <div className="border-t border-[#A7B5C4]/40 pt-14">
+                <div className="flex items-center justify-between gap-4 mb-8">
+                  <div>
+                    {sections?.publications?.eyebrow && (
+                      <p className="text-[11px] font-bold uppercase tracking-[-0.015em] text-slate-600 mb-1">
+                        {sections.publications.eyebrow}
+                      </p>
+                    )}
+                    <h3 className="font-serif text-2xl font-medium text-[#101D35]">
+                      {sections?.publications?.title || ''}
+                    </h3>
+                  </div>
+                  <Link
+                    to="/blog"
+                    className="text-sm font-semibold text-[#3C7892] hover:text-[#101D35] transition-colors whitespace-nowrap"
+                  >
+                    {sections?.publications?.cta_text || t('posts.readMore')}
+                  </Link>
+                </div>
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+                  {posts.data.slice(0, 3).map((post: PostData, idx: number) => (
+                    <Link
+                      key={post.id}
+                      to={getPublicPostPath(post.type, post.slug)}
+                      className="group iamjos-card-premium iamjos-reveal bg-white p-6"
+                      style={{ transitionDelay: `${idx * 75}ms` }}
+                    >
+                      <div className="flex items-center justify-between gap-2 text-xs text-slate-600 mb-3">
+                        <span className="font-semibold uppercase tracking-[-0.015em] text-[#3C7892]">
+                          {post.type}
+                        </span>
+                        <span>
+                          {new Date(post.published_at || post.created_at).toLocaleDateString(
+                            lang === 'en' ? 'en-US' : 'id-ID',
+                            { year: 'numeric', month: 'short', day: 'numeric' },
+                          )}
+                        </span>
+                      </div>
+                      <h4 className="text-base font-semibold text-[#101D35] group-hover:text-[#3C7892] transition-colors line-clamp-2 mb-2">
+                        {post.title}
+                      </h4>
+                      <p className="text-sm text-slate-700 line-clamp-2">
+                        {post.excerpt || post.meta_description || t('posts.readMore')}
+                      </p>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Dynamic FAQs — 2 Columns (30:70) Sticky Intro + Single-Open Vertical Accordion */}
+            {isVisible('faq') && faqs && faqs.length > 0 && (
+              <div className="border-t border-[#A7B5C4]/40 pt-14 mt-14">
+                <div className="grid grid-cols-1 gap-10 lg:grid-cols-[30%_1fr] lg:items-start">
+                  {/* Left Column (30%): Sticky Editorial Intro */}
+                  <div className="lg:sticky lg:top-24 space-y-3">
+                    <p className="text-[11px] font-bold uppercase tracking-[-0.015em] text-[#3C7892]">
+                      {lang === 'en' ? 'FAQ / GENERAL INFORMATION' : 'FAQ / INFORMASI UMUM'}
+                    </p>
+                    <h3 className="font-serif text-2xl sm:text-3xl font-medium leading-tight tracking-[-0.02em] text-[#101D35]">
+                      {sections?.faq?.title || 'FAQ'}
+                    </h3>
+                    <p className="text-sm leading-relaxed tracking-[-0.015em] text-slate-700">
+                      {lang === 'en'
+                        ? 'Key answers regarding architecture, editorial governance, and institutional implementation.'
+                        : 'Ringkasan jawaban mengenai arsitektur, tata kelola editorial, dan implementasi untuk institusi akademik.'}
+                    </p>
+                    <div className="pt-1">
+                      <a
+                        href="#demonstration"
+                        className="inline-flex items-center gap-1.5 text-sm font-semibold tracking-[-0.015em] text-[#3C7892] hover:text-[#101D35] transition-colors"
+                      >
+                        <span>
+                          {lang === 'en' ? 'Ask a Question / Demo' : 'Ajukan Pertanyaan / Demo'}
+                        </span>
+                        <ArrowRight className="w-4 h-4" />
+                      </a>
+                    </div>
+                  </div>
+
+                  {/* Right Column (70%): Vertical Accordion */}
+                  <div className="space-y-3">
+                    {faqs.map((faq, idx) => {
+                      const isOpen = openFaqId === faq.id
+                      const num = String(idx + 1).padStart(2, '0')
+                      const panelId = `faq-panel-${faq.id}`
+                      return (
+                        <div
+                          key={faq.id}
+                          className={`iamjos-reveal border bg-white transition-all duration-300 ${
+                            isOpen
+                              ? 'border-[#3C7892] shadow-[0_12px_28px_-10px_rgba(16,29,53,0.12)]'
+                              : 'border-[#A7B5C4]/45 shadow-[0_2px_10px_rgba(16,29,53,0.03)] hover:border-[#3C7892]/60'
+                          }`}
+                          style={{ transitionDelay: `${(idx % 5) * 55}ms` }}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => setOpenFaqId(isOpen ? null : faq.id)}
+                            aria-expanded={isOpen}
+                            aria-controls={panelId}
+                            className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-[#F6F7F5]/60"
+                          >
+                            <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                              <span
+                                className={`inline-flex h-7 w-7 shrink-0 items-center justify-center border font-serif text-xs font-semibold tabular-nums transition-colors duration-200 ${
+                                  isOpen
+                                    ? 'border-[#101D35] bg-[#101D35] text-[#F6F7F5]'
+                                    : 'border-[#3C7892]/40 bg-[#3C7892]/10 text-[#3C7892]'
+                                }`}
+                              >
+                                {num}
+                              </span>
+                              <span className="text-sm sm:text-base font-semibold leading-snug tracking-[-0.02em] text-[#101D35]">
+                                {pickLocalized(lang, faq.question, faq.question_en)}
+                              </span>
+                            </div>
+                            <ChevronDown
+                              className={`h-4 w-4 shrink-0 text-[#3C7892] transition-transform duration-300 ${
+                                isOpen ? 'rotate-180 text-[#101D35]' : ''
+                              }`}
+                            />
+                          </button>
+
+                          <div
+                            id={panelId}
+                            className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
+                              isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                            }`}
+                          >
+                            <div className="overflow-hidden">
+                              <div className="border-t border-[#A7B5C4]/25 px-5 py-4 pl-[3.75rem] text-sm leading-relaxed tracking-[-0.015em] text-slate-700">
+                                {pickLocalized(lang, faq.answer, faq.answer_en)}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* 8. PRODUCT DEMONSTRATION / CONTACT */}
+      {isVisible('demo') && sections?.demo && (
+        <section id="demonstration" className="bg-white py-20">
+          <div className="mx-auto max-w-7xl px-5">
+            <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
+              <div className="lg:col-span-5">
+                {sections.demo.eyebrow && (
+                  <p className="text-[11px] font-bold uppercase tracking-[-0.015em] text-[#3C7892] mb-2">
+                    {sections.demo.eyebrow}
+                  </p>
+                )}
+                <h2 className="font-serif text-3xl font-medium leading-tight tracking-[-0.02em] text-[#101D35] mb-4">
+                  {sections.demo.title}
+                </h2>
+                <p className="text-sm sm:text-base leading-relaxed tracking-[-0.015em] text-slate-700 mb-6">
+                  {sections.demo.description}
+                </p>
+                <div className="border-t border-[#A7B5C4]/40 pt-5 text-sm text-slate-700 space-y-2">
+                  {sections.demo.audience_text && (
+                    <p>
+                      <strong className="text-[#101D35]">{sections.demo.audience_label}</strong>{' '}
+                      {sections.demo.audience_text}
+                    </p>
+                  )}
+                  {sections.demo.scope_text && (
+                    <p>
+                      <strong className="text-[#101D35]">{sections.demo.scope_label}</strong>{' '}
+                      {sections.demo.scope_text}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="lg:col-span-7">
+                {submittedName ? (
+                  <div className="iamjos-card-premium bg-[#F6F7F5] p-8">
+                    <div className="flex items-start gap-3">
+                      <CheckCircle2 className="w-6 h-6 text-[#3C7892] shrink-0 mt-0.5" />
+                      <div>
+                        <h3 className="text-lg font-semibold text-[#101D35] mb-1">
+                          {sections.demo.success_title}
+                        </h3>
+                        <p className="text-sm leading-relaxed text-slate-700 mb-4">
+                          {t('demo.thankYouPrefix')}{' '}
+                          <span className="font-semibold">{submittedName.name}</span> (
+                          {submittedName.institution}). {t('demo.thankYouSuffix')}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => setSubmittedName(null)}
+                          className="text-xs font-semibold uppercase tracking-[-0.015em] text-[#3C7892] hover:text-[#101D35]"
+                        >
+                          {t('demo.submitAnother')}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <form
+                    onSubmit={handleDemoSubmit}
+                    className="iamjos-card-premium iamjos-reveal bg-[#F6F7F5] p-6 sm:p-8 space-y-5"
+                  >
+                    {demoMutation.isError && (
+                      <div className="border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700">
+                        {t('demo.submitError')}
+                      </div>
+                    )}
+
+                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                      <div>
+                        <label
+                          htmlFor="demo-name"
+                          className="block text-xs font-bold uppercase tracking-[-0.015em] text-slate-700 mb-1.5"
+                        >
+                          {t('demo.fullName')}
+                        </label>
+                        <input
+                          id="demo-name"
+                          type="text"
+                          required
+                          value={demoForm.name}
+                          onChange={(e) => setDemoForm({ ...demoForm, name: e.target.value })}
+                          placeholder={t('demo.fullNamePlaceholder')}
+                          className="w-full border border-[#A7B5C4] bg-white px-3.5 py-2.5 text-sm text-[#101D35] focus:border-[#3C7892] focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          htmlFor="demo-institution"
+                          className="block text-xs font-bold uppercase tracking-[-0.015em] text-slate-700 mb-1.5"
+                        >
+                          {t('demo.institution')}
+                        </label>
+                        <input
+                          id="demo-institution"
+                          type="text"
+                          required
+                          value={demoForm.institution}
+                          onChange={(e) =>
+                            setDemoForm({ ...demoForm, institution: e.target.value })
+                          }
+                          placeholder={t('demo.institutionPlaceholder')}
+                          className="w-full border border-[#A7B5C4] bg-white px-3.5 py-2.5 text-sm text-[#101D35] focus:border-[#3C7892] focus:outline-none"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                      <div>
+                        <label
+                          htmlFor="demo-role"
+                          className="block text-xs font-bold uppercase tracking-[-0.015em] text-slate-700 mb-1.5"
+                        >
+                          {t('demo.role')}
+                        </label>
+                        <select
+                          id="demo-role"
+                          value={demoForm.role}
+                          onChange={(e) => setDemoForm({ ...demoForm, role: e.target.value })}
+                          className="w-full border border-[#A7B5C4] bg-white px-3.5 py-2.5 text-sm text-[#101D35] focus:border-[#3C7892] focus:outline-none"
+                        >
+                          {(sections.demo.roles ?? []).map((roleOption) => (
+                            <option key={roleOption} value={roleOption}>
+                              {roleOption}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label
+                          htmlFor="demo-email"
+                          className="block text-xs font-bold uppercase tracking-[-0.015em] text-slate-700 mb-1.5"
+                        >
+                          {t('demo.email')}
+                        </label>
+                        <input
+                          id="demo-email"
+                          type="email"
+                          required
+                          value={demoForm.email}
+                          onChange={(e) => setDemoForm({ ...demoForm, email: e.target.value })}
+                          placeholder={t('demo.emailPlaceholder')}
+                          className="w-full border border-[#A7B5C4] bg-white px-3.5 py-2.5 text-sm text-[#101D35] focus:border-[#3C7892] focus:outline-none"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="demo-notes"
+                        className="block text-xs font-bold uppercase tracking-[-0.015em] text-slate-700 mb-1.5"
+                      >
+                        {t('demo.notes')}
+                      </label>
+                      <textarea
+                        id="demo-notes"
+                        rows={3}
+                        value={demoForm.notes}
+                        onChange={(e) => setDemoForm({ ...demoForm, notes: e.target.value })}
+                        placeholder={t('demo.notesPlaceholder')}
+                        className="w-full border border-[#A7B5C4] bg-white px-3.5 py-2.5 text-sm text-[#101D35] focus:border-[#3C7892] focus:outline-none"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={demoMutation.isPending}
+                      className="inline-flex items-center gap-2 border border-[#101D35] bg-[#101D35] px-6 py-3 text-sm font-semibold tracking-[-0.015em] text-[#F6F7F5] hover:bg-[#3C7892] hover:border-[#3C7892] transition-colors disabled:opacity-60"
+                    >
+                      {demoMutation.isPending ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <span>{t('demo.submitting')}</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>{sections.demo.submit_label}</span>
+                          <ArrowRight className="w-4 h-4" />
+                        </>
+                      )}
+                    </button>
+                  </form>
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
     </div>
   )
 }

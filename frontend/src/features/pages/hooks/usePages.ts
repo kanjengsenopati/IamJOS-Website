@@ -21,7 +21,10 @@ export function usePageList(initialSearch = '', initialStatus = '') {
 
 export function usePageMutations() {
   const qc = useQueryClient()
-  const invalidate = () => qc.invalidateQueries({ queryKey: ['pages'] })
+  const invalidate = () => {
+    qc.invalidateQueries({ queryKey: ['pages'] })
+    qc.invalidateQueries({ queryKey: ['public-page'] })
+  }
 
   return {
     createPage: useMutation({

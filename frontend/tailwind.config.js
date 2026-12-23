@@ -8,8 +8,16 @@ export default {
     extend: {
       fontFamily: {
         sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        serif: ['"Newsreader"', 'Georgia', 'Cambria', 'serif'],
       },
       colors: {
+        iamjos: {
+          navy: '#101D35',
+          offwhite: '#F6F7F5',
+          grey: '#A7B5C4',
+          blue: '#3C7892',
+          gold: '#B49A68',
+        },
         primary: {
           50:  '#f0f4ff',
           100: '#dce6ff',

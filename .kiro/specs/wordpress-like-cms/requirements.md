@@ -75,7 +75,7 @@ This document specifies the requirements for a focused Content Management System
 2. THE Menu_Manager SHALL allow adding menu items with a label and URL to any menu
 3. THE Menu_Manager SHALL support nested menu items up to 2 levels deep (parent and child)
 4. WHEN a user reorders menu items via drag-and-drop, THE Menu_Manager SHALL save the new order and persist it to the Database
-5. THE Menu_Manager SHALL allow assigning a menu to a position: header or footer
+5. THE Menu_Manager SHALL allow assigning a menu to a position: header, sidebar, or footer
 6. WHEN a position already has an assigned menu, THE Menu_Manager SHALL replace the existing assignment when a new menu is assigned to that position
 7. THE Frontend_App SHALL render the header menu at the header position and the footer menu at the footer position
 8. IF a menu item has child items, THE Frontend_App SHALL render the child items as a nested dropdown

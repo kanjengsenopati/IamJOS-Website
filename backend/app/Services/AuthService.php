@@ -49,6 +49,11 @@ class AuthService
         /** @var User $user */
         $user = auth('api')->user();
 
+        if (! $user->is_active) {
+            auth('api')->logout();
+            throw new \Illuminate\Auth\AuthenticationException('Account is inactive.');
+        }
+
         $expiresIn = auth('api')->factory()->getTTL() * 60;
 
         return [

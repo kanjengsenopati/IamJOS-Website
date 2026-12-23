@@ -40,7 +40,9 @@ apiClient.interceptors.response.use(
     if (error.response?.status === 401) {
       localStorage.removeItem('cms_token')
       localStorage.removeItem('cms_user')
-      window.location.href = '/admin/login'
+      if (window.location.pathname.startsWith('/admin') && window.location.pathname !== '/admin/login') {
+        window.location.href = '/admin/login'
+      }
     }
     return Promise.reject(error)
   },

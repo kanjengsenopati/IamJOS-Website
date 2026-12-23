@@ -15,6 +15,11 @@ class User extends Authenticatable implements JWTSubject
     use HasFactory, Notifiable, HasRoles;
 
     /**
+     * Spatie Permission guard name matching RolesAndPermissionsSeeder ('web').
+     */
+    protected string $guard_name = 'web';
+
+    /**
      * The attributes that are mass assignable.
      *
      * @var list<string>

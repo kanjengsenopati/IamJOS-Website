@@ -2,6 +2,7 @@ import React from 'react';
 import { X } from 'lucide-react';
 import { PageBuilderBlock, PaddingSize } from '../types';
 import { blockConfigs } from '../config/blockConfigs';
+import { ImageUploader } from '@/shared/components/ui/ImageUploader';
 
 interface BlockConfigPanelProps {
   block: PageBuilderBlock | null;
@@ -132,18 +133,18 @@ export const BlockConfigPanel: React.FC<BlockConfigPanelProps> = ({
               )}
 
               {field.type === 'media' && (
-                <div>
-                  <input
-                    type="number"
-                    value={formData[field.key] || ''}
-                    onChange={(e) => handleFieldChange(field.key, parseInt(e.target.value) || null)}
-                    placeholder="Media ID"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
-                  />
-                  <p className="text-xs text-gray-500 mt-1">
-                    Enter media ID or use media picker (to be implemented)
-                  </p>
-                </div>
+                <ImageUploader
+                  value={formData[field.key] && Number(formData[field.key]) > 0 ? Number(formData[field.key]) : null}
+                  onChange={(id) => handleFieldChange(field.key, id)}
+                />
+              )}
+
+              {field.type === 'media-multi' && (
+                <ImageUploader
+                  multiple
+                  values={Array.isArray(formData[field.key]) ? formData[field.key] : []}
+                  onChangeMultiple={(ids) => handleFieldChange(field.key, ids)}
+                />
               )}
 
               {field.type === 'rich-text' && (

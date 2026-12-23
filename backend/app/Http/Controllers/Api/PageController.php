@@ -16,7 +16,8 @@ class PageController extends Controller
     {
         $this->middleware('permission:pages.view')->only(['index', 'show']);
         $this->middleware('permission:pages.create')->only(['store']);
-        $this->middleware('permission:pages.edit')->only(['update', 'publish', 'unpublish']);
+        $this->middleware('permission:pages.edit')->only(['update']);
+        $this->middleware('permission:pages.publish')->only(['publish', 'unpublish']);
         $this->middleware('permission:pages.delete')->only(['destroy']);
     }
 

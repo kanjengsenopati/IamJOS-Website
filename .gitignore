@@ -28,3 +28,4 @@ Thumbs.db
 # Frontend builds
 /frontend/dist/
 /frontend/tmp/
+/frontend/*.tsbuildinfo

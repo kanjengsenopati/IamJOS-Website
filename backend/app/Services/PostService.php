@@ -24,15 +24,19 @@ class PostService
 
     /**
      * Update an existing post.
-     * Regenerates slug from title if the title changed and slug was not manually provided.
+     * Preserves the existing slug on partial updates to avoid breaking published URLs.
+     * Only auto-generates a slug if explicitly empty or when the post has no slug yet.
      *
      * @param  array<string, mixed>  $data
      */
     public function update(Post $post, array $data): Post
     {
-        // Regenerate slug if title changed and no explicit slug was provided
-        if (isset($data['title']) && $data['title'] !== $post->title && ! isset($data['slug'])) {
-            $data['slug'] = $this->slugger->generate($data['title'], 'posts', $post->id);
+        if (array_key_exists('slug', $data) && empty($data['slug'])) {
+            $title = $data['title'] ?? $post->title;
+            $data['slug'] = $this->slugger->generate($title, 'posts', $post->id);
+        } elseif (empty($post->slug)) {
+            $title = $data['title'] ?? $post->title;
+            $data['slug'] = $this->slugger->generate($title, 'posts', $post->id);
         }
 
         $post->update($data);

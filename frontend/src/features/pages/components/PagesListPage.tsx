@@ -72,30 +72,30 @@ export default function PagesListPage() {
   // ── Handlers ────────────────────────────────────────────────────────────────
 
   async function handleDelete(id: number, title: string) {
-    if (!window.confirm(`Delete "${title}"? This cannot be undone.`)) return
+    if (!window.confirm(`Hapus "${title}"? Tindakan ini tidak dapat dibatalkan.`)) return
     try {
       await deletePage.mutateAsync(id)
-      toast.success('Page deleted')
+      toast.success('Halaman berhasil dihapus')
     } catch {
-      toast.error('Failed to delete page')
+      toast.error('Gagal menghapus halaman')
     }
   }
 
   async function handlePublish(id: number) {
     try {
       await publishPage.mutateAsync(id)
-      toast.success('Page published')
+      toast.success('Halaman berhasil dipublikasikan')
     } catch {
-      toast.error('Failed to publish page')
+      toast.error('Gagal mempublikasikan halaman')
     }
   }
 
   async function handleUnpublish(id: number) {
     try {
       await unpublishPage.mutateAsync(id)
-      toast.success('Page reverted to draft')
+      toast.success('Halaman dikembalikan ke draf')
     } catch {
-      toast.error('Failed to unpublish page')
+      toast.error('Gagal mengembalikan halaman ke draf')
     }
   }
 
@@ -107,18 +107,18 @@ export default function PagesListPage() {
         {/* Header */}
         <div className="mb-6 flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-neutral-900">Pages</h1>
-            <p className="mt-0.5 text-sm text-neutral-500">
-              Manage static pages for your site
+            <h1 className="font-serif text-2xl font-medium text-[#101D35]">Halaman Statis</h1>
+            <p className="mt-0.5 text-sm text-slate-600">
+              Kelola halaman statis untuk situs Anda
             </p>
           </div>
           <button
             type="button"
             onClick={() => navigate('/admin/pages/new')}
-            className="inline-flex items-center gap-2 rounded-xl bg-primary-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-primary-700 transition-colors shadow-sm"
+            className="inline-flex items-center gap-2 border border-[#101D35] bg-[#101D35] px-4 py-2.5 text-sm font-semibold text-[#F6F7F5] hover:bg-[#3C7892] hover:border-[#3C7892] transition-colors"
           >
             <Plus size={16} />
-            New Page
+            Buat Halaman
           </button>
         </div>
 
@@ -131,7 +131,7 @@ export default function PagesListPage() {
             />
             <input
               type="search"
-              placeholder="Search pages…"
+              placeholder="Cari halaman…"
               value={rawSearch}
               onChange={(e) => setRawSearch(e.target.value)}
               className="w-full rounded-xl border border-neutral-300 bg-white py-2.5 pl-9 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
@@ -154,7 +154,7 @@ export default function PagesListPage() {
                     : 'text-neutral-600 hover:bg-neutral-100'
                 }`}
               >
-                {s === '' ? 'All' : s === 'draft' ? 'Draft' : 'Published'}
+                {s === '' ? 'Semua' : s === 'draft' ? 'Draf' : 'Terbit'}
               </button>
             ))}
           </div>
@@ -167,33 +167,33 @@ export default function PagesListPage() {
               <tr>
                 <th
                   scope="col"
-                  className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-neutral-500"
+                  className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-[-0.015em] text-slate-600"
                 >
-                  Title / Slug
+                  Judul / Slug
                 </th>
                 <th
                   scope="col"
-                  className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-neutral-500"
+                  className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-[-0.015em] text-slate-600"
                 >
                   Status
                 </th>
                 <th
                   scope="col"
-                  className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-neutral-500"
+                  className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-[-0.015em] text-slate-600"
                 >
-                  Author
+                  Penulis
                 </th>
                 <th
                   scope="col"
-                  className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-neutral-500"
+                  className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-[-0.015em] text-slate-600"
                 >
-                  Date
+                  Tanggal
                 </th>
                 <th
                   scope="col"
-                  className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-neutral-500"
+                  className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-[-0.015em] text-slate-600"
                 >
-                  Actions
+                  Aksi
                 </th>
               </tr>
             </thead>
@@ -206,15 +206,15 @@ export default function PagesListPage() {
                       <td colSpan={5} className="py-16 text-center">
                         <div className="flex flex-col items-center gap-2 text-neutral-400">
                           <FileText size={36} strokeWidth={1.5} />
-                          <p className="text-sm font-medium">No pages found</p>
+                          <p className="text-sm font-medium">Tidak ada halaman ditemukan</p>
                           {rawSearch && (
                             <p className="text-xs">
-                              Try adjusting your search or{' '}
+                              Coba sesuaikan pencarian atau{' '}
                               <button
-                                className="text-primary-600 hover:underline"
+                                className="text-[#3C7892] hover:underline"
                                 onClick={() => setRawSearch('')}
                               >
-                                clear the filter
+                                hapus filter
                               </button>
                             </p>
                           )}
@@ -260,7 +260,7 @@ export default function PagesListPage() {
                           {/* Edit */}
                           <button
                             type="button"
-                            title="Edit page"
+                            title="Sunting halaman"
                             onClick={() => navigate(`/admin/pages/${p.id}/edit`)}
                             className="rounded-lg p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-700 transition-colors"
                           >
@@ -271,7 +271,7 @@ export default function PagesListPage() {
                           {p.status === 'draft' ? (
                             <button
                               type="button"
-                              title="Publish page"
+                              title="Publikasikan halaman"
                               onClick={() => handlePublish(p.id)}
                               disabled={publishPage.isPending}
                               className="rounded-lg p-1.5 text-neutral-500 hover:bg-emerald-50 hover:text-emerald-600 transition-colors disabled:opacity-50"
@@ -281,7 +281,7 @@ export default function PagesListPage() {
                           ) : (
                             <button
                               type="button"
-                              title="Revert to draft"
+                              title="Kembalikan ke draf"
                               onClick={() => handleUnpublish(p.id)}
                               disabled={unpublishPage.isPending}
                               className="rounded-lg p-1.5 text-neutral-500 hover:bg-amber-50 hover:text-amber-600 transition-colors disabled:opacity-50"
@@ -293,7 +293,7 @@ export default function PagesListPage() {
                           {/* Delete */}
                           <button
                             type="button"
-                            title="Delete page"
+                            title="Hapus halaman"
                             onClick={() => handleDelete(p.id, p.title)}
                             disabled={deletePage.isPending}
                             className="rounded-lg p-1.5 text-neutral-500 hover:bg-red-50 hover:text-red-600 transition-colors disabled:opacity-50"
@@ -311,8 +311,8 @@ export default function PagesListPage() {
           {meta && totalPages > 1 && (
             <div className="flex items-center justify-between border-t border-neutral-200 bg-neutral-50 px-6 py-3">
               <p className="text-xs text-neutral-500">
-                {meta.total} page{meta.total !== 1 ? 's' : ''} &middot; Page{' '}
-                {meta.current_page} of {totalPages}
+                {meta.total} halaman &middot; Halaman{' '}
+                {meta.current_page} dari {totalPages}
               </p>
               <div className="flex items-center gap-1">
                 <button

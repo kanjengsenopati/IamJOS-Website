@@ -12,9 +12,9 @@ class TagController extends Controller
 {
     public function __construct(private TagService $tagService)
     {
-        $this->middleware('permission:posts.view')->only(['index']);
-        $this->middleware('permission:posts.create')->only(['store']);
-        $this->middleware('permission:posts.delete')->only(['destroy']);
+        $this->middleware('permission:taxonomy.view')->only(['index']);
+        $this->middleware('permission:taxonomy.create')->only(['store']);
+        $this->middleware('permission:taxonomy.delete')->only(['destroy']);
     }
 
     /**

@@ -9,7 +9,9 @@ class Faq extends Model
 {
     protected $fillable = [
         'question',
-        'answer', 
+        'question_en',
+        'answer',
+        'answer_en',
         'order_index',
         'status',
         'created_by',

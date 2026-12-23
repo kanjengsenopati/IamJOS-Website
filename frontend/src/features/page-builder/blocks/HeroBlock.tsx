@@ -16,8 +16,7 @@ export const HeroBlock: React.FC<HeroBlockComponentProps> = ({
   padding,
   isPreview = false,
 }) => {
-  // In a real app, you'd fetch the image URL from the media API using bg_image_id
-  const backgroundImageUrl = bg_image_id ? `/api/media/${bg_image_id}` : null;
+  const backgroundImageUrl = bg_image_id && bg_image_id > 0 ? `/api/media/${bg_image_id}/file` : null;
 
   return (
     <div 

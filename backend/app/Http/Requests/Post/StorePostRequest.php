@@ -20,6 +20,7 @@ class StorePostRequest extends FormRequest
             'type'                => ['required', 'string', 'in:blog,news,event'],
             'title'               => ['required', 'string', 'max:500'],
             'slug'                => ['nullable', 'string', 'max:200', 'regex:/^[a-z0-9-]+$/'],
+            'excerpt'             => ['nullable', 'string', 'max:1000'],
             'content'             => ['nullable', 'string'],
             'status'              => ['nullable', 'string', 'in:draft,published'],
             'featured_image_id'   => ['nullable', 'integer', 'exists:media,id'],

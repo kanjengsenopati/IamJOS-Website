@@ -1,33 +1,38 @@
-import { useParams } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Link, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { apiClient } from '@/api/client'
+import { useTranslation } from 'react-i18next'
+import { publicApiClient } from '@/api/client'
+import { ENDPOINTS } from '@/api/endpoints'
 import { LoadingSpinner } from '@/shared/components/ui/LoadingSpinner'
-
-interface PageData {
-  id: number
-  title: string
-  slug: string
-  content: string
-  meta_description?: string
-  created_at: string
-  updated_at: string
-}
+import { BlockRenderer } from '@/features/page-builder/components/BlockRenderer'
+import type { PageBuilderBlock } from '@/features/page-builder/types'
+import { getCurrentLang } from '@/i18n'
+import type { PageData } from '@/shared/types'
 
 export default function PageDetailPage() {
   const { slug } = useParams<{ slug: string }>()
+  const { t, i18n } = useTranslation()
+  const lang = getCurrentLang(i18n.language)
 
   const { data: page, isLoading, error } = useQuery({
-    queryKey: ['page', slug],
+    queryKey: ['public-page', slug],
     queryFn: () =>
-      apiClient
-        .get<{ success: boolean; data: PageData }>(`/pages/${slug}`)
+      publicApiClient
+        .get<{ success: boolean; data: PageData }>(ENDPOINTS.PUBLIC.PAGE_BY_SLUG(slug!))
         .then((res) => res.data.data),
     enabled: !!slug,
   })
 
+  useEffect(() => {
+    if (page) {
+      document.title = page.meta_title || page.title
+    }
+  }, [page])
+
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-[60vh] flex items-center justify-center">
         <LoadingSpinner size="lg" />
       </div>
     )
@@ -35,55 +40,63 @@ export default function PageDetailPage() {
 
   if (error || !page) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">Page Not Found</h1>
-          <p className="text-gray-600">The page you're looking for doesn't exist.</p>
-        </div>
+      <div className="min-h-[60vh] flex flex-col items-center justify-center px-5 text-center">
+        <h1 className="font-serif text-3xl font-medium text-[#101D35] mb-2">
+          {t('posts.notFoundTitle')}
+        </h1>
+        <p className="text-sm text-slate-600 mb-6 max-w-md">{t('posts.notFoundDesc')}</p>
+        <Link
+          to="/"
+          className="inline-flex items-center border border-[#101D35] bg-[#101D35] px-5 py-2.5 text-sm font-semibold text-[#F6F7F5] hover:bg-[#3C7892] hover:border-[#3C7892] transition-colors"
+        >
+          {t('posts.backHome')}
+        </Link>
+      </div>
+    )
+  }
+
+  const builderBlocks = page.builder_layout?.blocks as PageBuilderBlock[] | undefined
+  if (builderBlocks && builderBlocks.length > 0) {
+    return (
+      <div className="bg-[#F6F7F5] text-[#101D35]">
+        {builderBlocks.map((block) => (
+          <BlockRenderer key={block.id} block={block} />
+        ))}
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Hero Section */}
-      <div className="bg-gradient-to-r from-blue-600 to-blue-800 text-white">
-        <div className="max-w-4xl mx-auto px-4 py-16 sm:px-6 lg:px-8">
-          <h1 className="text-3xl md:text-4xl font-bold mb-4">
+    <div className="bg-[#F6F7F5] pb-20">
+      {/* Header Banner — Compact & Dense */}
+      <div className="border-b border-[#A7B5C4]/40 bg-[#101D35] text-[#F6F7F5]">
+        <div className="max-w-4xl mx-auto px-5 py-8 sm:py-9">
+          <h1 className="font-serif text-2xl sm:text-3xl font-medium leading-tight tracking-[-0.025em] mb-2">
             {page.title}
           </h1>
           {page.meta_description && (
-            <p className="text-xl text-blue-100 max-w-3xl">
+            <p className="text-sm sm:text-base text-[#CBD5E1] max-w-3xl leading-relaxed tracking-[-0.015em]">
               {page.meta_description}
             </p>
           )}
-          <div className="mt-6 text-sm text-blue-200">
-            Last updated: {new Date(page.updated_at).toLocaleDateString('id-ID', {
+          <div className="mt-3.5 text-xs text-[#A7B5C4]">
+            {t('posts.updatedOn')}:{' '}
+            {new Date(page.updated_at).toLocaleDateString(lang === 'en' ? 'en-US' : 'id-ID', {
               year: 'numeric',
               month: 'long',
-              day: 'numeric'
+              day: 'numeric',
             })}
           </div>
         </div>
       </div>
 
       {/* Content Section */}
-      <div className="max-w-4xl mx-auto px-4 py-12 sm:px-6 lg:px-8">
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-          <div className="px-8 py-12">
-            <div 
-              className="prose prose-lg max-w-none
-                         prose-headings:text-gray-900 prose-headings:font-bold
-                         prose-h1:text-3xl prose-h2:text-2xl prose-h3:text-xl
-                         prose-p:text-gray-600 prose-p:leading-relaxed
-                         prose-a:text-blue-600 prose-a:no-underline hover:prose-a:underline
-                         prose-strong:text-gray-900 prose-strong:font-semibold
-                         prose-ul:text-gray-600 prose-ol:text-gray-600
-                         prose-li:my-1
-                         prose-code:bg-gray-100 prose-code:px-1 prose-code:py-0.5 prose-code:rounded prose-code:text-sm
-                         prose-blockquote:border-blue-500 prose-blockquote:bg-blue-50 prose-blockquote:py-4 prose-blockquote:px-6 prose-blockquote:rounded-lg
-                         prose-table:border-collapse prose-th:bg-gray-50 prose-th:border prose-td:border prose-th:px-4 prose-th:py-2 prose-td:px-4 prose-td:py-2"
-              dangerouslySetInnerHTML={{ __html: page.content }}
+      <div className="max-w-4xl mx-auto px-5 -mt-6">
+        <div className="rounded-[24px] bg-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden">
+          <div className="px-6 sm:px-8 py-7 sm:py-8">
+            <div
+              className="iamjos-prose"
+              dangerouslySetInnerHTML={{ __html: page.content || '' }}
             />
           </div>
         </div>

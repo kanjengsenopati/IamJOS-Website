@@ -29,6 +29,14 @@ class MediaService
             throw new \InvalidArgumentException('Invalid file type. Allowed types: JPEG, PNG, WebP, SVG, PDF.');
         }
 
+        // 2b. Reject potentially unsafe SVG content (XSS protection)
+        if ($mime === 'image/svg+xml') {
+            $svgContent = @file_get_contents($file->getRealPath());
+            if ($svgContent === false || preg_match('/<\s*(script|foreignObject)\b|\bon[a-z]+\s*=|javascript\s*:/i', $svgContent)) {
+                throw new \InvalidArgumentException('SVG file contains disallowed active content.');
+            }
+        }
+
         // 3. Store original file
         $originalFilename = $file->getClientOriginalName();
         $extension = $file->getClientOriginalExtension();

@@ -131,19 +131,19 @@ export default function UsersPage() {
         {/* Header */}
         <div className="mb-6 flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-neutral-900">Users</h1>
-            <p className="mt-0.5 text-sm text-neutral-500">
-              Manage user accounts and permissions
+            <h1 className="font-serif text-2xl font-medium text-[#101D35]">Pengguna</h1>
+            <p className="mt-0.5 text-sm text-slate-600">
+              Kelola akun pengguna dan hak akses peran
             </p>
           </div>
           {canManageUsers && (
             <button
               type="button"
               onClick={() => setShowCreateModal(true)}
-              className="inline-flex items-center gap-2 rounded-xl bg-primary-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-primary-700 transition-colors shadow-sm"
+              className="inline-flex items-center gap-2 border border-[#101D35] bg-[#101D35] px-4 py-2.5 text-sm font-semibold text-[#F6F7F5] hover:bg-[#3C7892] hover:border-[#3C7892] transition-colors"
             >
               <UserPlus size={16} />
-              Add User
+              Tambah Pengguna
             </button>
           )}
         </div>
@@ -157,7 +157,7 @@ export default function UsersPage() {
             />
             <input
               type="search"
-              placeholder="Search users…"
+              placeholder="Cari pengguna…"
               value={rawSearch}
               onChange={(e) => setRawSearch(e.target.value)}
               className="w-full rounded-xl border border-neutral-300 bg-white py-2.5 pl-9 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
@@ -178,22 +178,22 @@ export default function UsersPage() {
                 </th>
                 <th
                   scope="col"
-                  className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-neutral-500"
+                  className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-[-0.015em] text-slate-600"
                 >
-                  Role
+                  Peran
                 </th>
                 <th
                   scope="col"
-                  className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-neutral-500"
+                  className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-[-0.015em] text-slate-600"
                 >
                   Status
                 </th>
                 {canManageUsers && (
                   <th
                     scope="col"
-                    className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-neutral-500"
+                    className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-[-0.015em] text-slate-600"
                   >
-                    Actions
+                    Aksi
                   </th>
                 )}
               </tr>
@@ -210,15 +210,15 @@ export default function UsersPage() {
                       >
                         <div className="flex flex-col items-center gap-2 text-neutral-400">
                           <Users size={36} strokeWidth={1.5} />
-                          <p className="text-sm font-medium">No users found</p>
+                          <p className="text-sm font-medium">Tidak ada pengguna ditemukan</p>
                           {rawSearch && (
                             <p className="text-xs">
-                              Try adjusting your search or{' '}
+                              Coba sesuaikan pencarian atau{' '}
                               <button
-                                className="text-primary-600 hover:underline"
+                                className="text-[#3C7892] hover:underline"
                                 onClick={() => setRawSearch('')}
                               >
-                                clear the filter
+                                hapus filter
                               </button>
                             </p>
                           )}
@@ -248,7 +248,7 @@ export default function UsersPage() {
                             disabled={assignRoleMutation.isPending}
                             className="text-xs rounded-lg border border-neutral-200 px-2 py-1 font-medium focus:outline-none focus:ring-1 focus:ring-primary-500 focus:border-primary-500 bg-white"
                           >
-                            <option value="viewer">Viewer</option>
+                            <option value="viewer">Pengamat</option>
                             <option value="editor">Editor</option>
                             <option value="admin">Admin</option>
                             <option value="super_admin">Super Admin</option>
@@ -262,11 +262,11 @@ export default function UsersPage() {
                       <td className="px-6 py-4">
                         {u.is_active ? (
                           <span className="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
-                            Active
+                            Aktif
                           </span>
                         ) : (
                           <span className="inline-flex items-center rounded-full bg-neutral-100 px-2.5 py-0.5 text-xs font-medium text-neutral-500">
-                            Inactive
+                            Nonaktif
                           </span>
                         )}
                       </td>
@@ -277,7 +277,7 @@ export default function UsersPage() {
                           <div className="flex items-center gap-1">
                             <button
                               type="button"
-                              title="Edit user"
+                              title="Sunting pengguna"
                               onClick={() => setEditingUser(u)}
                               className="rounded-lg p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-700 transition-colors"
                             >
@@ -286,7 +286,7 @@ export default function UsersPage() {
                             {u.is_active && (
                               <button
                                 type="button"
-                                title="Deactivate user"
+                                title="Nonaktifkan pengguna"
                                 onClick={() => setDeactivatingUser(u)}
                                 className="rounded-lg p-1.5 text-neutral-500 hover:bg-red-50 hover:text-red-600 transition-colors"
                               >
@@ -305,7 +305,7 @@ export default function UsersPage() {
           {meta && totalPages > 1 && (
             <div className="flex items-center justify-between border-t border-neutral-200 bg-neutral-50 px-6 py-3">
               <p className="text-xs text-neutral-500">
-                {meta.total} user{meta.total !== 1 ? 's' : ''} &middot; Page {meta.current_page} of{' '}
+                {meta.total} pengguna &middot; Halaman {meta.current_page} dari{' '}
                 {totalPages}
               </p>
               <div className="flex items-center gap-1">

@@ -19,7 +19,10 @@ export function useMenuDetail(id: number | null) {
 
 export function useMenuMutations() {
   const qc = useQueryClient()
-  const invalidate = () => qc.invalidateQueries({ queryKey: ['menus'] })
+  const invalidate = () => {
+    qc.invalidateQueries({ queryKey: ['menus'] })
+    qc.invalidateQueries({ queryKey: ['public-menu'] })
+  }
 
   return {
     createMenu: useMutation({

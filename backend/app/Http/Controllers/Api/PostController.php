@@ -16,7 +16,8 @@ class PostController extends Controller
     {
         $this->middleware('permission:posts.view')->only(['index', 'show']);
         $this->middleware('permission:posts.create')->only(['store']);
-        $this->middleware('permission:posts.edit')->only(['update', 'publish', 'unpublish']);
+        $this->middleware('permission:posts.edit')->only(['update']);
+        $this->middleware('permission:posts.publish')->only(['publish', 'unpublish']);
         $this->middleware('permission:posts.delete')->only(['destroy']);
     }
 
@@ -170,7 +171,7 @@ class PostController extends Controller
     }
 
     /**
-     * Public endpoint — list published posts by type with pagination.
+     * Public endpoint — list published posts by type, category, tag, or search with pagination.
      */
     public function indexPublic(Request $request): JsonResponse
     {
@@ -180,7 +181,24 @@ class PostController extends Controller
             $query->ofType($type);
         }
 
-        $paginated = $query->orderBy('published_at', 'desc')->paginate(10);
+        if ($category = $request->query('category')) {
+            $query->whereHas('categories', fn ($q) => $q->where('slug', $category));
+        }
+
+        if ($tag = $request->query('tag')) {
+            $query->whereHas('tags', fn ($q) => $q->where('slug', $tag));
+        }
+
+        if ($search = $request->query('search')) {
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                    ->orWhere('excerpt', 'like', "%{$search}%")
+                    ->orWhere('meta_description', 'like', "%{$search}%");
+            });
+        }
+
+        $perPage = min(50, max(1, (int) $request->query('per_page', 10)));
+        $paginated = $query->orderBy('published_at', 'desc')->paginate($perPage);
 
         return response()->json([
             'success' => true,
@@ -232,6 +250,7 @@ class PostController extends Controller
             'type'             => $post->type,
             'title'            => $post->title,
             'slug'             => $post->slug,
+            'excerpt'          => $post->excerpt,
             'status'           => $post->status,
             'meta_title'       => $post->meta_title,
             'meta_description' => $post->meta_description,
@@ -240,11 +259,12 @@ class PostController extends Controller
                 : null,
             'featured_image'   => $post->relationLoaded('featuredImage') && $post->featuredImage
                 ? [
-                    'id'               => $post->featuredImage->id,
+                    'id'                => $post->featuredImage->id,
                     'original_filename' => $post->featuredImage->original_filename,
-                    'file_path'        => $post->featuredImage->file_path,
-                    'thumbnail_300'    => $post->featuredImage->thumbnail_300,
-                    'thumbnail_800'    => $post->featuredImage->thumbnail_800,
+                    'file_path'         => $post->featuredImage->file_path,
+                    'file_url'          => $post->featuredImage->file_url,
+                    'thumbnail_300'     => $post->featuredImage->thumbnail_300,
+                    'thumbnail_800'     => $post->featuredImage->thumbnail_800,
                 ]
                 : null,
             'categories'       => $post->relationLoaded('categories')

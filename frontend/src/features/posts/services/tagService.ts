@@ -20,5 +20,10 @@ export const tagService = {
       .post<{ success: boolean; data: Tag }>(BASE, payload)
       .then((r) => r.data.data),
 
+  update: (id: number, payload: Partial<CreateTagPayload>) =>
+    apiClient
+      .put<{ success: boolean; data: Tag }>(`${BASE}/${id}`, payload)
+      .then((r) => r.data.data),
+
   delete: (id: number) => apiClient.delete(`${BASE}/${id}`),
 }

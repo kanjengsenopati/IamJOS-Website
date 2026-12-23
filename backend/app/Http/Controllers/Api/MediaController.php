@@ -7,7 +7,9 @@ use App\Models\Media;
 use App\Services\MediaService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class MediaController extends Controller
 {
@@ -118,6 +120,40 @@ class MediaController extends Controller
         return response()->json([
             'success' => true,
             'data'    => $media
+        ]);
+    }
+
+    /**
+     * Publicly serve a media file by ID (supports optional ?size=300|800).
+     */
+    public function serveFile(Request $request, int $id): StreamedResponse|JsonResponse
+    {
+        $media = Media::find($id);
+
+        if (!$media) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Media file not found.',
+            ], 404);
+        }
+
+        $size = $request->query('size');
+        $path = match ($size) {
+            '300' => $media->thumbnail_300 ?: $media->file_path,
+            '800' => $media->thumbnail_800 ?: $media->file_path,
+            default => $media->file_path,
+        };
+
+        if (!$path || !Storage::disk('public')->exists($path)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Stored media file not found.',
+            ], 404);
+        }
+
+        return Storage::disk('public')->response($path, $media->original_filename, [
+            'Content-Type'  => $media->mime_type ?: 'application/octet-stream',
+            'Cache-Control' => 'public, max-age=86400',
         ]);
     }
 

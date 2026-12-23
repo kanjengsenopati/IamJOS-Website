@@ -9,11 +9,12 @@ use Illuminate\Http\JsonResponse;
 
 class FaqController extends Controller
 {
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
+        $perPage = min(100, max(5, (int) $request->query('per_page', 50)));
         $faqs = Faq::with('creator:id,name')
             ->ordered()
-            ->paginate(10);
+            ->paginate($perPage);
 
         return response()->json([
             'success' => true,
@@ -25,7 +26,7 @@ class FaqController extends Controller
     {
         $faqs = Faq::published()
             ->ordered()
-            ->select(['id', 'question', 'answer'])
+            ->select(['id', 'question', 'question_en', 'answer', 'answer_en', 'order_index'])
             ->get();
 
         return response()->json([
@@ -38,12 +39,14 @@ class FaqController extends Controller
     {
         $validated = $request->validate([
             'question' => 'required|string|max:255',
+            'question_en' => 'nullable|string|max:255',
             'answer' => 'required|string',
+            'answer_en' => 'nullable|string',
             'order_index' => 'sometimes|integer|min:0',
             'status' => 'sometimes|in:draft,published',
         ]);
 
-        $validated['created_by'] = auth()->id();
+        $validated['created_by'] = auth('api')->id();
 
         $faq = Faq::create($validated);
         $faq->load('creator:id,name');
@@ -69,7 +72,9 @@ class FaqController extends Controller
     {
         $validated = $request->validate([
             'question' => 'sometimes|string|max:255',
+            'question_en' => 'sometimes|nullable|string|max:255',
             'answer' => 'sometimes|string',
+            'answer_en' => 'sometimes|nullable|string',
             'order_index' => 'sometimes|integer|min:0',
             'status' => 'sometimes|in:draft,published',
         ]);

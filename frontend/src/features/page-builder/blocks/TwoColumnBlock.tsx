@@ -30,12 +30,12 @@ export const TwoColumnBlock: React.FC<TwoColumnBlockComponentProps> = ({
     <div className={cn('max-w-6xl mx-auto px-4', getPaddingClass(padding))}>
       <div className={cn('grid gap-8 lg:gap-12', getGridClass())}>
         {/* Left Column */}
-        <div className="prose prose-lg max-w-none">
+        <div className="iamjos-prose">
           <div dangerouslySetInnerHTML={{ __html: left_content }} />
         </div>
 
         {/* Right Column */}
-        <div className="prose prose-lg max-w-none">
+        <div className="iamjos-prose">
           <div dangerouslySetInnerHTML={{ __html: right_content }} />
         </div>
       </div>

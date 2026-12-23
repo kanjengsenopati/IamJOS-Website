@@ -2,7 +2,7 @@
 
 ## Overview
 
-A focused headless CMS built on Laravel 13 (API) + React 18 + Vite (SPA) + PostgreSQL. The admin panel manages all content; the public frontend renders it. No plugin system, no theme system, no comments, no i18n.
+A focused headless CMS built on Laravel 13 (API) + React 18 + Vite (SPA) + PostgreSQL (production target) / SQLite (local development). The admin panel manages all content; the public frontend renders it. No plugin system, no theme system, no comments. (Note: `i18next`/`react-i18next` packages are currently installed in `frontend/package.json` for optional future use.)
 
 ### System Architecture
 
@@ -44,7 +44,7 @@ graph TB
 - `app/Models/` — Eloquent models with relationships
 - `app/Http/Requests/` — Form Request validation per operation
 
-**Auth**: `tymon/jwt-auth` issues tokens on `/api/auth/login`. Every protected route passes through `auth:api` middleware. Role/permission checks use `spatie/laravel-permission` with a `CheckPermission` middleware applied per route group.
+**Auth**: `tymon/jwt-auth` issues tokens on `/api/auth/login` (deactivated users with `is_active = false` are rejected and their token invalidated). Every protected route passes through `auth:api` middleware. Role/permission checks use `spatie/laravel-permission` (using the default `'web'` guard consistent with `App\Models\User`) applied per route group (`role:...`) and controller middleware (`permission:...`).
 
 **Four roles**: `super_admin`, `admin`, `editor`, `viewer` — seeded at install time.
 
@@ -419,7 +419,7 @@ All protected routes require `Authorization: Bearer <jwt>`. Public routes are pr
 | PUT | `/api/menus/{id}/items/reorder` | admin+ | Save item order |
 | PUT | `/api/menus/{id}/items/{itemId}` | admin+ | Update item |
 | DELETE | `/api/menus/{id}/items/{itemId}` | admin+ | Delete item |
-| PUT | `/api/menus/{id}/assign-position` | admin+ | Set header/footer |
+| PUT | `/api/menus/{id}/assign-position` | admin+ | Set header/sidebar/footer |
 | GET | `/api/public/menus/{position}` | public | Get menu by position |
 
 ### Pages
@@ -471,7 +471,24 @@ All protected routes require `Authorization: Bearer <jwt>`. Public routes are pr
 ### Dashboard
 | Method | Endpoint | Permission | Description |
 |--------|----------|------------|-------------|
-| GET | `/api/dashboard/stats` | admin+ | Counts for dashboard |
+| GET | `/api/dashboard/stats` | viewer+ | Counts for dashboard |
+
+### Settings (Added / Actual Code)
+| Method | Endpoint | Permission | Description |
+|--------|----------|------------|-------------|
+| GET | `/api/settings` | super_admin | List site settings |
+| PUT | `/api/settings` | super_admin | Update site settings |
+
+### FAQs (Added / Actual Code)
+| Method | Endpoint | Permission | Description |
+|--------|----------|------------|-------------|
+| GET | `/api/faqs` | editor+ | List FAQs (paginated) |
+| POST | `/api/faqs` | editor+ | Create FAQ |
+| GET | `/api/faqs/{id}` | editor+ | Get FAQ |
+| PUT | `/api/faqs/{id}` | editor+ | Update FAQ |
+| DELETE | `/api/faqs/{id}` | editor+ | Delete FAQ |
+| PUT | `/api/faqs/reorder` | editor+ | Reorder FAQs |
+| GET | `/api/public/faqs` | public | List published FAQs |
 
 ## Frontend Component Structure
 

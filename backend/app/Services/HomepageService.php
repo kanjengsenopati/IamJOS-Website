@@ -14,7 +14,7 @@ class HomepageService
         $config = HomepageConfig::first();
 
         if ($config === null) {
-            $config = HomepageConfig::create(['updated_at' => now()]);
+            $config = HomepageConfig::create(['updated_at' => now()])->refresh();
         }
 
         return $config;
