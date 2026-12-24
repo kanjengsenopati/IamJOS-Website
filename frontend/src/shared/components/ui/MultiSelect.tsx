@@ -17,38 +17,40 @@ interface MultiSelectProps {
 }
 
 export function MultiSelect({
-  options,
-  value,
+  options = [],
+  value = [],
   onChange,
   placeholder = "Select options...",
   label,
   allowCreate = false,
   onCreateNew,
 }: MultiSelectProps) {
+  const safeOptions = Array.isArray(options) ? options : []
+  const safeValue = Array.isArray(value) ? value : []
   const [isOpen, setIsOpen] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')
   const [isCreating, setIsCreating] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
 
   // Filter options based on search term and exclude already selected
-  const filteredOptions = options.filter(
+  const filteredOptions = safeOptions.filter(
     option =>
       option.name.toLowerCase().includes(searchTerm.toLowerCase()) &&
-      !value.some(selected => selected.id === option.id)
+      !safeValue.some(selected => selected.id === option.id)
   )
 
   // Show create option if search term doesn't match any existing option
   const showCreateOption = allowCreate && 
     searchTerm.trim() && 
-    !options.some(opt => opt.name.toLowerCase() === searchTerm.trim().toLowerCase())
+    !safeOptions.some(opt => opt.name.toLowerCase() === searchTerm.trim().toLowerCase())
 
   const handleSelect = (option: Option) => {
-    onChange([...value, option])
+    onChange?.([...safeValue, option])
     setSearchTerm('')
   }
 
   const handleRemove = (optionId: number) => {
-    onChange(value.filter(item => item.id !== optionId))
+    onChange?.(safeValue.filter(item => item.id !== optionId))
   }
 
   const handleCreate = async () => {
@@ -57,7 +59,7 @@ export function MultiSelect({
     try {
       setIsCreating(true)
       const newOption = await onCreateNew(searchTerm.trim())
-      onChange([...value, newOption])
+      onChange?.([...safeValue, newOption])
       setSearchTerm('')
     } catch (error) {
       console.error('Failed to create new option:', error)
@@ -89,9 +91,9 @@ export function MultiSelect({
       
       <div className="relative" ref={dropdownRef}>
         {/* Selected items */}
-        {value.length > 0 && (
+        {safeValue.length > 0 && (
           <div className="mb-2 flex flex-wrap gap-1">
-            {value.map((item) => (
+            {safeValue.map((item) => (
               <span
                 key={item.id}
                 className="inline-flex items-center gap-1 rounded-full bg-primary-100 px-2 py-1 text-sm text-primary-800"

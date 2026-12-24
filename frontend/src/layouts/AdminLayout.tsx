@@ -1,11 +1,13 @@
 import { useState } from 'react'
-import { Outlet } from 'react-router-dom'
+import { Outlet, useLocation } from 'react-router-dom'
 import { AdminSidebar } from '@/shared/components/layout/AdminSidebar'
 import { AdminHeader } from '@/shared/components/layout/AdminHeader'
+import { AdminErrorBoundary } from '@/shared/components/ui/AdminErrorBoundary'
 
 export default function AdminLayout() {
   // On mobile (< lg) sidebar starts closed; CSS handles desktop via lg:translate-x-0
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const location = useLocation()
 
   return (
     <div className="fixed inset-0 flex h-[100dvh] w-screen overflow-hidden bg-[#F6F7F5] text-[#101D35] antialiased">
@@ -27,7 +29,9 @@ export default function AdminLayout() {
           id="main-content"
           className="flex-1 min-h-0 overflow-y-auto p-6 scrollbar-thin"
         >
-          <Outlet />
+          <AdminErrorBoundary resetKey={location.pathname + location.search}>
+            <Outlet />
+          </AdminErrorBoundary>
         </main>
       </div>
     </div>

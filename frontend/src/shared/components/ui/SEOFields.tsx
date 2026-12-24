@@ -6,13 +6,15 @@ interface Props {
 }
 
 export function SEOFields({
-  metaTitle,
-  metaDescription,
+  metaTitle = '',
+  metaDescription = '',
   onMetaTitleChange,
   onMetaDescriptionChange,
 }: Props) {
-  const titleCount = metaTitle.length
-  const descCount = metaDescription.length
+  const safeMetaTitle = metaTitle ?? ''
+  const safeMetaDescription = metaDescription ?? ''
+  const titleCount = safeMetaTitle.length
+  const descCount = safeMetaDescription.length
   const titleOverLimit = titleCount > 60
   const descOverLimit = descCount > 160
 

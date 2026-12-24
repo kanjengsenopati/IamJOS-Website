@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { X, Upload, Image as ImageIcon, Search, FileText, Check } from 'lucide-react'
-import toast from 'react-hot-toast'
+import { X, Upload, Image as ImageIcon, Search, Check } from 'lucide-react'
 import { useMediaQuery, useMediaMutations } from '@/features/media/hooks/useMedia'
 import { type MediaItem } from '@/features/media/services/mediaService'
 import { Text } from '@/shared/components/ui/Text'
 import { useDebounce } from '@/shared/hooks/useDebounce'
+import { resolveMediaUrl } from '@/shared/utils/mediaUrl'
 
 // Since MediaPicker props expects Media from types, let's map MediaItem to Media compatibility.
 interface MediaPickerProps {
@@ -42,7 +42,7 @@ export function MediaPicker({
     if (!selectedItem) return
     
     // Map to the shape expected by form editors
-    onChange({
+    onChange?.({
       id: selectedItem.id,
       original_filename: selectedItem.original_filename,
       filename: selectedItem.original_filename,
@@ -60,7 +60,7 @@ export function MediaPicker({
   }
 
   const handleRemove = () => {
-    onChange(null)
+    onChange?.(null)
     setSelectedItem(null)
   }
 
@@ -80,7 +80,8 @@ export function MediaPicker({
   const totalPages = meta?.last_page ?? 1
 
   // Format preview URL
-  const selectedPreviewUrl = value?.thumbnails?.medium || value?.file_url
+  const selectedPreviewUrl =
+    value?.thumbnails?.medium || resolveMediaUrl(value, '300') || value?.file_url || ''
 
   return (
     <div className={compact ? 'inline-block' : 'space-y-2'}>

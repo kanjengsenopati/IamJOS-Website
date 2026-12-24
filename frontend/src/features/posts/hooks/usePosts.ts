@@ -13,7 +13,7 @@ export function usePostList(initialType: PostType | '' = '') {
 
   const query = useQuery({
     queryKey: ['posts', page, search, status, type],
-    queryFn: () => postService.list(page, search, status, type || undefined),
+    queryFn: () => postService.list(page, search, type || undefined, status),
   })
 
   return { query, page, setPage, search, setSearch, status, setStatus, type, setType }

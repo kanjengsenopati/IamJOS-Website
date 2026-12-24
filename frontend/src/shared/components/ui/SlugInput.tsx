@@ -8,8 +8,8 @@ interface Props {
   disabled?: boolean
 }
 
-function generateSlug(title: string): string {
-  return title
+function generateSlug(title: string = ''): string {
+  return String(title || '')
     .toLowerCase()
     .trim()
     .replace(/[^a-z0-9\s-]/g, '')
@@ -18,31 +18,33 @@ function generateSlug(title: string): string {
     .replace(/^-+|-+$/g, '')
 }
 
-export function SlugInput({ value, onChange, title, disabled }: Props) {
+export function SlugInput({ value = '', onChange, title = '', disabled }: Props) {
+  const safeValue = value ?? ''
+  const safeTitle = title ?? ''
   const [isManual, setIsManual] = useState(false)
-  const [inputValue, setInputValue] = useState(value)
+  const [inputValue, setInputValue] = useState(safeValue)
 
   // Auto-generate when title changes and we're in auto mode
   useEffect(() => {
     if (!isManual) {
-      const generated = generateSlug(title)
+      const generated = generateSlug(safeTitle)
       setInputValue(generated)
-      onChange(generated)
+      onChange?.(generated)
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [title, isManual])
+  }, [safeTitle, isManual])
 
   // Sync external value changes (e.g. when loading from server)
   useEffect(() => {
-    if (value !== inputValue) {
-      setInputValue(value)
-      if (value && !generateSlug(title).startsWith(value.slice(0, 5))) {
+    if (safeValue !== inputValue) {
+      setInputValue(safeValue)
+      if (safeValue && !generateSlug(safeTitle).startsWith(safeValue.slice(0, 5))) {
         // The external value doesn't match the auto-generated one, so switch to manual
         setIsManual(true)
       }
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value])
+  }, [safeValue])
 
   const handleManualChange = (raw: string) => {
     // Only allow lowercase letters, digits, hyphens

@@ -16,7 +16,7 @@ import {
   arrayMove,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { GripVertical, Pencil, Trash2, Plus, ChevronRight } from 'lucide-react'
+import { GripVertical, Pencil, Trash2, Plus, ChevronRight, Navigation } from 'lucide-react'
 import type { MenuData, MenuItemData, MenuPosition } from '@/shared/types'
 import { useMenuDetail, useMenuMutations } from '../hooks/useMenus'
 import { MenuItemFormModal } from './MenuItemFormModal'

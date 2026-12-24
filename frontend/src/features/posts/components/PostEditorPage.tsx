@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowLeft, Save, Eye, Calendar, MapPin } from 'lucide-react'
-import { postService } from '../services/postService'
+import { postService, type CreatePostPayload } from '../services/postService'
 import { usePostMutations, useCategories, useTags, useCategoryMutations, useTagMutations } from '../hooks/usePosts'
 import { RichTextEditor } from '@/shared/components/ui/RichTextEditor'
 import { SlugInput } from '@/shared/components/ui/SlugInput'
@@ -11,7 +11,7 @@ import { MediaPicker } from '@/shared/components/ui/MediaPicker'
 import { PostTypeSelector } from '@/shared/components/ui/PostTypeSelector'
 import { MultiSelect } from '@/shared/components/ui/MultiSelect'
 import { StatusBadge } from '@/shared/components/ui/StatusBadge'
-import type { PostType, CreatePostPayload, CategoryData, TagData } from '@/shared/types'
+import type { PostData, PostType, Category, Tag } from '@/shared/types'
 import toast from 'react-hot-toast'
 
 interface PostFormData {
@@ -22,8 +22,9 @@ interface PostFormData {
   excerpt: string
   status: 'draft' | 'published'
   featured_image_id: number | null
-  categories: CategoryData[]
-  tags: TagData[]
+  featured_image: PostData['featured_image'] | null
+  categories: Category[]
+  tags: Tag[]
   event_start_date: string
   event_end_date: string
   event_location: string
@@ -46,6 +47,7 @@ export default function PostEditorPage() {
     excerpt: '',
     status: 'draft',
     featured_image_id: null,
+    featured_image: null,
     categories: [],
     tags: [],
     event_start_date: '',
@@ -82,10 +84,11 @@ export default function PostEditorPage() {
         excerpt: post.excerpt || '',
         status: post.status,
         featured_image_id: post.featured_image?.id || null,
+        featured_image: post.featured_image || null,
         categories: post.categories || [],
         tags: post.tags || [],
-        event_start_date: post.event_start_date || '',
-        event_end_date: post.event_end_date || '',
+        event_start_date: post.event_start_date ? post.event_start_date.slice(0, 16) : '',
+        event_end_date: post.event_end_date ? post.event_end_date.slice(0, 16) : '',
         event_location: post.event_location || '',
         meta_title: post.meta_title || '',
         meta_description: post.meta_description || '',
@@ -110,7 +113,6 @@ export default function PostEditorPage() {
         slug: formData.slug,
         type: formData.type,
         content: formData.content || undefined,
-        excerpt: formData.excerpt || undefined,
         status: newStatus || formData.status,
         featured_image_id: formData.featured_image_id,
         category_ids: formData.categories.map(c => c.id),
@@ -145,18 +147,12 @@ export default function PostEditorPage() {
   }
   const handleCreateCategory = async (name: string) => {
     const newCategory = await createCategory.mutateAsync(name)
-    setFormData(prev => ({
-      ...prev,
-      categories: [...prev.categories, newCategory]
-    }))
+    return newCategory
   }
 
   const handleCreateTag = async (name: string) => {
     const newTag = await createTag.mutateAsync(name)
-    setFormData(prev => ({
-      ...prev,
-      tags: [...prev.tags, newTag]
-    }))
+    return newTag
   }
 
   if (isEditing && isLoadingPost) {
@@ -233,8 +229,7 @@ export default function PostEditorPage() {
               <SlugInput
                 value={formData.slug}
                 onChange={(slug) => updateField('slug', slug)}
-                sourceText={formData.title}
-                placeholder="post-slug"
+                title={formData.title}
               />
 
               <div>
@@ -314,8 +309,6 @@ export default function PostEditorPage() {
               metaDescription={formData.meta_description}
               onMetaTitleChange={(value) => updateField('meta_title', value)}
               onMetaDescriptionChange={(value) => updateField('meta_description', value)}
-              sourceTitle={formData.title}
-              sourceContent={formData.excerpt}
             />
           </div>
         </div>
@@ -347,15 +340,18 @@ export default function PostEditorPage() {
 
           {/* Featured Image */}
           <div className="card">
-            <div className="space-y-2">
-              <label className="label">Featured Image</label>
-              <MediaPicker
-                selectedId={formData.featured_image_id}
-                onSelect={(media) => updateField('featured_image_id', media?.id || null)}
-                accept="image/*"
-                placeholder="Select featured image"
-              />
-            </div>
+            <MediaPicker
+              label="Featured Image"
+              value={formData.featured_image}
+              onChange={(media) => {
+                setFormData((prev) => ({
+                  ...prev,
+                  featured_image: media || null,
+                  featured_image_id: media?.id || null,
+                }))
+              }}
+              accept="image/*"
+            />
           </div>
 
           {/* Categories */}
@@ -364,9 +360,10 @@ export default function PostEditorPage() {
               label="Categories"
               placeholder="Select categories"
               options={categories}
-              selected={formData.categories}
-              onChange={(categories) => updateField('categories', categories)}
-              onCreate={handleCreateCategory}
+              value={formData.categories}
+              onChange={(selected) => updateField('categories', selected as Category[])}
+              allowCreate
+              onCreateNew={handleCreateCategory}
             />
           </div>
 
@@ -376,9 +373,10 @@ export default function PostEditorPage() {
               label="Tags"
               placeholder="Select tags"
               options={tags}
-              selected={formData.tags}
-              onChange={(tags) => updateField('tags', tags)}
-              onCreate={handleCreateTag}
+              value={formData.tags}
+              onChange={(selected) => updateField('tags', selected as Tag[])}
+              allowCreate
+              onCreateNew={handleCreateTag}
             />
           </div>
         </div>
