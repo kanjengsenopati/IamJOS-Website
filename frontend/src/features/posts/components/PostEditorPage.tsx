@@ -102,7 +102,7 @@ export default function PostEditorPage() {
 
   const handleSave = async (newStatus?: 'draft' | 'published') => {
     if (!formData.title.trim()) {
-      toast.error('Title is required')
+      toast.error('Judul wajib diisi')
       return
     }
 
@@ -133,14 +133,14 @@ export default function PostEditorPage() {
         await createPost.mutateAsync(payload)
       }
 
-      const action = newStatus === 'published' ? 'published' : 'saved'
-      toast.success(`Post ${action} successfully`)
+      const action = newStatus === 'published' ? 'dipublikasikan' : 'disimpan'
+      toast.success(`Konten berhasil ${action}`)
       
       if (!isEditing) {
         navigate('/admin/posts')
       }
     } catch (error) {
-      toast.error('Failed to save post')
+      toast.error('Gagal menyimpan konten')
     } finally {
       setIsSaving(false)
     }
@@ -164,63 +164,68 @@ export default function PostEditorPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto">
+    <div className="mx-auto max-w-7xl px-1 sm:px-2 pb-10">
       {/* Header */}
-      <div className="mb-6 flex items-center justify-between">
-        <div className="flex items-center gap-4">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3 min-w-0">
           <button
+            type="button"
             onClick={() => navigate('/admin/posts')}
-            className="p-2 rounded-lg text-neutral-400 hover:text-neutral-600 hover:bg-neutral-100"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-slate-600 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:text-slate-900 transition-colors"
+            title="Kembali ke daftar konten"
           >
-            <ArrowLeft size={20} />
+            <ArrowLeft size={18} />
           </button>
-          <div>
-            <h1 className="text-2xl font-bold text-neutral-900">
-              {isEditing ? 'Edit Post' : 'New Post'}
+          <div className="min-w-0">
+            <h1 className="text-[22px] font-bold tracking-[-0.03em] text-slate-900 truncate">
+              {isEditing ? 'Edit Konten' : 'Buat Konten Baru'}
             </h1>
             {isEditing && post && (
-              <div className="flex items-center gap-2 mt-1">
+              <div className="mt-1 flex items-center gap-2">
                 <StatusBadge status={post.status} />
-                <span className="text-sm text-neutral-500">
-                  Last updated {new Date(post.updated_at).toLocaleDateString()}
+                <span className="text-xs font-medium tracking-[-0.015em] text-slate-600">
+                  Diperbarui {new Date(post.updated_at).toLocaleDateString('id-ID')}
                 </span>
               </div>
             )}
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 shrink-0">
           <button
+            type="button"
             onClick={() => handleSave('draft')}
             disabled={isSaving}
-            className="btn-secondary"
+            className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold tracking-[-0.015em] text-slate-700 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:bg-slate-50 transition-colors disabled:opacity-50"
           >
             <Save size={16} />
-            Save Draft
+            Simpan Draf
           </button>
           <button
+            type="button"
             onClick={() => handleSave('published')}
             disabled={isSaving || !formData.title.trim()}
-            className="btn-primary"
+            className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold tracking-[-0.015em] text-white hover:bg-blue-700 transition-colors disabled:opacity-50"
           >
             <Eye size={16} />
-            {formData.status === 'published' ? 'Update' : 'Publish'}
+            {formData.status === 'published' ? 'Perbarui' : 'Publikasikan'}
           </button>
         </div>
       </div>
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
         {/* Main Content */}
         <div className="lg:col-span-2 space-y-6">
           {/* Basic Info */}
           <div className="card">
-            <div className="space-y-4">
+            <div className="space-y-5">
               <div>
-                <label className="label">Title *</label>
+                <label className="label">Judul *</label>
                 <input
                   type="text"
                   value={formData.title}
                   onChange={(e) => updateField('title', e.target.value)}
-                  placeholder="Enter post title..."
+                  placeholder="Masukkan judul konten..."
                   className="input"
                   autoFocus
                 />
@@ -233,41 +238,39 @@ export default function PostEditorPage() {
               />
 
               <div>
-                <label className="label">Excerpt</label>
+                <label className="label">Ringkasan</label>
                 <textarea
                   value={formData.excerpt}
                   onChange={(e) => updateField('excerpt', e.target.value)}
-                  placeholder="Brief description of the post..."
+                  placeholder="Ringkasan singkat isi konten..."
                   rows={3}
-                  className="input"
+                  className="input resize-none"
                 />
               </div>
             </div>
           </div>
 
           {/* Content */}
-          <div className="card">
-            <div>
-              <label className="label">Content</label>
-              <RichTextEditor
-                value={formData.content}
-                onChange={(content) => updateField('content', content)}
-                placeholder="Write your post content..."
-              />
-            </div>
+          <div className="card space-y-2.5">
+            <label className="label">Konten</label>
+            <RichTextEditor
+              value={formData.content}
+              onChange={(content) => updateField('content', content)}
+              placeholder="Tulis isi konten di sini..."
+            />
           </div>
 
           {/* Event Fields (only for events) */}
           {formData.type === 'event' && (
-            <div className="card">
-              <h3 className="text-lg font-semibold text-neutral-900 mb-4 flex items-center gap-2">
-                <Calendar size={20} />
-                Event Details
+            <div className="card space-y-5">
+              <h3 className="text-[16px] font-semibold tracking-[-0.025em] text-slate-800 flex items-center gap-2">
+                <Calendar size={18} className="text-slate-500" />
+                Detail Agenda
               </h3>
               <div className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="label">Start Date</label>
+                    <label className="label">Tanggal Mulai</label>
                     <input
                       type="datetime-local"
                       value={formData.event_start_date}
@@ -276,7 +279,7 @@ export default function PostEditorPage() {
                     />
                   </div>
                   <div>
-                    <label className="label">End Date</label>
+                    <label className="label">Tanggal Selesai</label>
                     <input
                       type="datetime-local"
                       value={formData.event_end_date}
@@ -286,15 +289,15 @@ export default function PostEditorPage() {
                   </div>
                 </div>
                 <div>
-                  <label className="label flex items-center gap-2">
-                    <MapPin size={16} />
-                    Location
+                  <label className="label flex items-center gap-1.5">
+                    <MapPin size={14} className="text-slate-500" />
+                    Lokasi
                   </label>
                   <input
                     type="text"
                     value={formData.event_location}
                     onChange={(e) => updateField('event_location', e.target.value)}
-                    placeholder="Event location..."
+                    placeholder="Masukkan lokasi acara..."
                     className="input"
                   />
                 </div>
@@ -312,6 +315,7 @@ export default function PostEditorPage() {
             />
           </div>
         </div>
+
         {/* Sidebar */}
         <div className="space-y-6">
           {/* Post Type */}
@@ -332,8 +336,8 @@ export default function PostEditorPage() {
                 onChange={(e) => updateField('status', e.target.value as 'draft' | 'published')}
                 className="input"
               >
-                <option value="draft">Draft</option>
-                <option value="published">Published</option>
+                <option value="draft">Draf</option>
+                <option value="published">Dipublikasikan</option>
               </select>
             </div>
           </div>
@@ -341,7 +345,7 @@ export default function PostEditorPage() {
           {/* Featured Image */}
           <div className="card">
             <MediaPicker
-              label="Featured Image"
+              label="Gambar Unggulan"
               value={formData.featured_image}
               onChange={(media) => {
                 setFormData((prev) => ({
@@ -357,8 +361,8 @@ export default function PostEditorPage() {
           {/* Categories */}
           <div className="card">
             <MultiSelect
-              label="Categories"
-              placeholder="Select categories"
+              label="Kategori"
+              placeholder="Pilih kategori..."
               options={categories}
               value={formData.categories}
               onChange={(selected) => updateField('categories', selected as Category[])}
@@ -370,8 +374,8 @@ export default function PostEditorPage() {
           {/* Tags */}
           <div className="card">
             <MultiSelect
-              label="Tags"
-              placeholder="Select tags"
+              label="Tag"
+              placeholder="Pilih tag..."
               options={tags}
               value={formData.tags}
               onChange={(selected) => updateField('tags', selected as Tag[])}

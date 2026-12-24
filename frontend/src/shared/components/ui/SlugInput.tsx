@@ -62,25 +62,27 @@ export function SlugInput({ value = '', onChange, title = '', disabled }: Props)
   }
 
   return (
-    <div className="space-y-1">
-      <div className="flex items-center gap-2">
-        <span className="shrink-0 text-sm text-neutral-500">Slug:</span>
+    <div className="space-y-1.5">
+      <div className="flex items-center gap-2.5">
+        <span className="shrink-0 text-[11px] font-bold uppercase tracking-[-0.015em] text-slate-600">
+          Slug:
+        </span>
         {isManual ? (
-          <div className="flex flex-1 items-center gap-1.5">
-            <div className="flex-1 rounded-lg border border-primary-400 bg-white px-3 py-1.5 ring-2 ring-primary-200">
+          <div className="flex flex-1 items-center gap-1.5 min-w-0">
+            <div className="flex-1 rounded-xl border border-blue-500 bg-white px-3 py-2 ring-2 ring-blue-100">
               <input
                 type="text"
                 value={inputValue}
                 onChange={(e) => handleManualChange(e.target.value)}
                 disabled={disabled}
-                className="w-full bg-transparent text-sm font-mono text-neutral-800 outline-none"
-                placeholder="my-page-slug"
+                className="w-full bg-transparent text-sm font-mono text-slate-800 outline-none"
+                placeholder="slug-halaman-anda"
                 autoFocus
               />
             </div>
             <button
               type="button"
-              title="Confirm slug"
+              title="Simpan slug"
               onClick={handleConfirmManual}
               className="rounded-lg p-1.5 text-emerald-600 hover:bg-emerald-50 transition-colors"
             >
@@ -88,16 +90,16 @@ export function SlugInput({ value = '', onChange, title = '', disabled }: Props)
             </button>
           </div>
         ) : (
-          <div className="flex flex-1 items-center gap-1.5">
-            <span className="flex-1 truncate rounded-lg bg-neutral-100 px-3 py-1.5 font-mono text-sm text-neutral-700">
-              {inputValue || <span className="text-neutral-400 not-italic">auto-generated</span>}
+          <div className="flex flex-1 items-center gap-1.5 min-w-0">
+            <span className="flex-1 truncate rounded-xl bg-slate-100 px-3.5 py-2 font-mono text-sm text-slate-700">
+              {inputValue || <span className="text-slate-600 not-italic">dibuat-otomatis</span>}
             </span>
             {!disabled && (
               <button
                 type="button"
-                title="Edit slug manually"
+                title="Ubah slug secara manual"
                 onClick={handleEnableManual}
-                className="rounded-lg p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-700 transition-colors"
+                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition-colors"
               >
                 <Pencil size={14} />
               </button>
@@ -106,11 +108,13 @@ export function SlugInput({ value = '', onChange, title = '', disabled }: Props)
         )}
       </div>
       {!isManual && (
-        <p className="pl-12 text-xs text-neutral-400">Generated from title</p>
+        <p className="pl-11 text-xs font-medium tracking-[-0.015em] text-slate-600">
+          Dibuat otomatis dari judul
+        </p>
       )}
       {isManual && (
-        <p className="pl-12 text-xs text-neutral-400">
-          Only lowercase letters, digits, and hyphens are allowed.
+        <p className="pl-11 text-xs font-medium tracking-[-0.015em] text-slate-600">
+          Hanya huruf kecil, angka, dan tanda hubung (-) yang diperbolehkan.
         </p>
       )}
     </div>

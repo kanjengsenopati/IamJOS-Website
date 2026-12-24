@@ -19,16 +19,16 @@ export function SEOFields({
   const descOverLimit = descCount > 160
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {/* Meta Title */}
       <div className="space-y-1.5">
-        <div className="flex items-center justify-between">
-          <label className="text-sm font-medium text-neutral-700">
-            Meta Title
+        <div className="flex items-center justify-between gap-2">
+          <label className="text-[11px] font-bold uppercase tracking-[-0.015em] text-slate-600">
+            Judul Meta (SEO)
           </label>
           <span
-            className={`text-xs font-medium tabular-nums ${
-              titleOverLimit ? 'text-red-500' : 'text-neutral-400'
+            className={`text-xs font-semibold tabular-nums tracking-[-0.015em] ${
+              titleOverLimit ? 'text-red-600' : 'text-slate-600'
             }`}
           >
             {titleCount}/60
@@ -36,40 +36,40 @@ export function SEOFields({
         </div>
         <input
           type="text"
-          value={metaTitle}
+          value={safeMetaTitle}
           onChange={(e) => onMetaTitleChange(e.target.value)}
-          placeholder="Page title for search engines…"
-          className={`w-full rounded-lg border px-3 py-2 text-sm outline-none transition-colors focus:ring-2 focus:border-transparent ${
+          placeholder="Judul halaman untuk mesin pencari…"
+          className={`input ${
             titleOverLimit
-              ? 'border-red-300 focus:ring-red-400'
-              : 'border-neutral-300 focus:ring-primary-500'
+              ? 'border-red-300 focus:ring-red-500'
+              : ''
           }`}
         />
       </div>
 
       {/* Meta Description */}
       <div className="space-y-1.5">
-        <div className="flex items-center justify-between">
-          <label className="text-sm font-medium text-neutral-700">
-            Meta Description
+        <div className="flex items-center justify-between gap-2">
+          <label className="text-[11px] font-bold uppercase tracking-[-0.015em] text-slate-600">
+            Deskripsi Meta (SEO)
           </label>
           <span
-            className={`text-xs font-medium tabular-nums ${
-              descOverLimit ? 'text-red-500' : 'text-neutral-400'
+            className={`text-xs font-semibold tabular-nums tracking-[-0.015em] ${
+              descOverLimit ? 'text-red-600' : 'text-slate-600'
             }`}
           >
             {descCount}/160
           </span>
         </div>
         <textarea
-          value={metaDescription}
+          value={safeMetaDescription}
           onChange={(e) => onMetaDescriptionChange(e.target.value)}
-          placeholder="Brief description for search engine results…"
+          placeholder="Deskripsi singkat untuk hasil pencarian…"
           rows={3}
-          className={`w-full resize-none rounded-lg border px-3 py-2 text-sm outline-none transition-colors focus:ring-2 focus:border-transparent ${
+          className={`input resize-none ${
             descOverLimit
-              ? 'border-red-300 focus:ring-red-400'
-              : 'border-neutral-300 focus:ring-primary-500'
+              ? 'border-red-300 focus:ring-red-500'
+              : ''
           }`}
         />
       </div>

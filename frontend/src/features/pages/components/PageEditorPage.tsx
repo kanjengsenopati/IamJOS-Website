@@ -188,38 +188,38 @@ export default function PageEditorPage() {
             </button>
 
             <div className="flex-1 min-w-0">
-              <h1 className="truncate text-lg font-semibold text-neutral-900">
+              <h1 className="truncate text-[22px] font-bold tracking-[-0.03em] text-slate-900">
                 {isEditMode
                   ? watchedTitle
                     ? `Edit: ${watchedTitle}`
-                    : 'Edit Page'
-                  : 'New Page'}
+                    : 'Edit Halaman'
+                  : 'Buat Halaman Baru'}
               </h1>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5 shrink-0">
               {isEditMode && currentStatus === 'published' && (
                 <button
                   type="button"
                   onClick={handleUnpublish}
                   disabled={isSaving}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm font-medium text-amber-700 hover:bg-amber-100 transition-colors disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-sm font-semibold tracking-[-0.015em] text-amber-700 hover:bg-amber-100 transition-colors disabled:opacity-50"
                 >
-                  Revert to Draft
+                  Kembalikan ke Draf
                 </button>
               )}
 
               <button
                 type="submit"
                 disabled={isSaving}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-50 transition-colors disabled:opacity-50 shadow-sm"
+                className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-semibold tracking-[-0.015em] text-slate-700 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:bg-slate-50 transition-colors disabled:opacity-50"
               >
                 {isSaving ? (
                   <Loader2 size={15} className="animate-spin" />
                 ) : (
                   <Save size={15} />
                 )}
-                Save Draft
+                Simpan Draf
               </button>
 
               {currentStatus !== 'published' && (
@@ -227,14 +227,14 @@ export default function PageEditorPage() {
                   type="button"
                   disabled={isSaving}
                   onClick={handleSubmit(handlePublish)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-primary-600 px-4 py-2 text-sm font-medium text-white hover:bg-primary-700 transition-colors disabled:opacity-50 shadow-sm"
+                  className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold tracking-[-0.015em] text-white hover:bg-blue-700 transition-colors disabled:opacity-50"
                 >
                   {isSaving ? (
                     <Loader2 size={15} className="animate-spin" />
                   ) : (
                     <Globe size={15} />
                   )}
-                  Publish
+                  Publikasikan
                 </button>
               )}
             </div>
@@ -245,47 +245,50 @@ export default function PageEditorPage() {
         <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-6 lg:flex-row">
             {/* Left — main content (2/3) */}
-            <div className="flex-1 space-y-5 lg:min-w-0">
-              {/* Title */}
-              <div>
-                <input
-                  {...register('title', { required: true })}
-                  type="text"
-                  placeholder="Page title"
-                  className="w-full rounded-xl border border-neutral-300 bg-white px-4 py-3 text-xl font-semibold text-neutral-900 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            <div className="flex-1 space-y-6 lg:min-w-0">
+              {/* Title & Slug Card */}
+              <div className="card space-y-5">
+                <div>
+                  <label className="label">Judul Halaman *</label>
+                  <input
+                    {...register('title', { required: true })}
+                    type="text"
+                    placeholder="Masukkan judul halaman..."
+                    className="input text-base font-semibold"
+                  />
+                </div>
+
+                {/* Slug */}
+                <SlugInput
+                  value={watchedSlug}
+                  onChange={(v) => setValue('slug', v)}
+                  title={watchedTitle}
                 />
               </div>
 
-              {/* Slug */}
-              <SlugInput
-                value={watchedSlug}
-                onChange={(v) => setValue('slug', v)}
-                title={watchedTitle}
-              />
-
-              {/* Editor Mode Tabs */}
-              <div>
-                <div className="border-b border-neutral-200">
-                  <nav className="flex space-x-8">
+              {/* Editor Mode Tabs Card */}
+              <div className="card space-y-4">
+                <div className="border-b border-slate-200">
+                  <nav className="flex space-x-6">
                     <button
                       type="button"
                       onClick={() => setEditorMode('rich-text')}
-                      className={`whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm transition-colors ${
+                      className={`whitespace-nowrap py-2.5 px-1 border-b-2 font-semibold text-sm tracking-[-0.015em] transition-colors ${
                         editorMode === 'rich-text'
-                          ? 'border-primary-500 text-primary-600'
-                          : 'border-transparent text-neutral-500 hover:text-neutral-700 hover:border-neutral-300'
+                          ? 'border-blue-600 text-blue-600'
+                          : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300'
                       }`}
                     >
                       <Type className="inline w-4 h-4 mr-2" />
-                      Rich Text
+                      Editor Teks
                     </button>
                     <button
                       type="button"
                       onClick={() => setEditorMode('page-builder')}
-                      className={`whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm transition-colors ${
+                      className={`whitespace-nowrap py-2.5 px-1 border-b-2 font-semibold text-sm tracking-[-0.015em] transition-colors ${
                         editorMode === 'page-builder'
-                          ? 'border-primary-500 text-primary-600'
-                          : 'border-transparent text-neutral-500 hover:text-neutral-700 hover:border-neutral-300'
+                          ? 'border-blue-600 text-blue-600'
+                          : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300'
                       }`}
                     >
                       <Blocks className="inline w-4 h-4 mr-2" />
@@ -295,24 +298,20 @@ export default function PageEditorPage() {
                 </div>
                 
                 {/* Editor Content */}
-                <div className="mt-4">
+                <div className="pt-1">
                   {editorMode === 'rich-text' ? (
-                    <div>
-                      <label className="mb-2 block text-sm font-medium text-neutral-700">
-                        Content
-                      </label>
+                    <div className="space-y-2">
+                      <label className="label">Konten</label>
                       <RichTextEditor
                         value={content}
                         onChange={setContent}
-                        placeholder="Start writing your page content…"
+                        placeholder="Mulai menulis konten halaman…"
                       />
                     </div>
                   ) : (
-                    <div>
-                      <label className="mb-2 block text-sm font-medium text-neutral-700">
-                        Page Builder
-                      </label>
-                      <div className="border border-neutral-300 rounded-lg overflow-hidden">
+                    <div className="space-y-2">
+                      <label className="label">Page Builder</label>
+                      <div className="border border-slate-200 rounded-2xl overflow-hidden">
                         <PageBuilder
                           layout={builderLayout}
                           onChange={setBuilderLayout}
@@ -325,26 +324,26 @@ export default function PageEditorPage() {
             </div>
 
             {/* Right — sidebar (1/3) */}
-            <div className="w-full space-y-5 lg:w-80 lg:shrink-0">
+            <div className="w-full space-y-6 lg:w-80 lg:shrink-0">
               {/* Status card */}
-              <div className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm">
-                <h3 className="mb-3 text-sm font-semibold text-neutral-700">
+              <div className="card space-y-3">
+                <h3 className="text-[11px] font-bold uppercase tracking-[-0.015em] text-slate-600">
                   Status
                 </h3>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2.5">
                   <StatusBadge status={currentStatus} />
-                  <span className="text-sm text-neutral-500">
+                  <span className="text-xs font-medium tracking-[-0.015em] text-slate-600">
                     {currentStatus === 'published'
-                      ? 'This page is live'
-                      : 'Not yet visible to visitors'}
+                      ? 'Halaman ini sudah tayang publik'
+                      : 'Belum terlihat oleh pengunjung'}
                   </span>
                 </div>
               </div>
 
               {/* SEO card */}
-              <div className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm">
-                <h3 className="mb-4 text-sm font-semibold text-neutral-700">
-                  SEO
+              <div className="card space-y-4">
+                <h3 className="text-[11px] font-bold uppercase tracking-[-0.015em] text-slate-600">
+                  Pengaturan SEO
                 </h3>
                 <SEOFields
                   metaTitle={metaTitle}
@@ -356,18 +355,18 @@ export default function PageEditorPage() {
 
               {/* Danger zone (edit mode only) */}
               {isEditMode && (
-                <div className="rounded-2xl border border-red-200 bg-white p-4 shadow-sm">
-                  <h3 className="mb-3 text-sm font-semibold text-red-600">
-                    Danger Zone
+                <div className="card space-y-3">
+                  <h3 className="text-[11px] font-bold uppercase tracking-[-0.015em] text-red-600">
+                    Zona Berbahaya
                   </h3>
                   <button
                     type="button"
                     onClick={handleDelete}
                     disabled={deletePage.isPending}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-red-300 bg-red-50 px-4 py-2.5 text-sm font-medium text-red-600 hover:bg-red-100 transition-colors disabled:opacity-50"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-semibold tracking-[-0.015em] text-red-600 hover:bg-red-100 transition-colors disabled:opacity-50"
                   >
                     <Trash2 size={15} />
-                    Delete Page
+                    Hapus Halaman
                   </button>
                 </div>
               )}

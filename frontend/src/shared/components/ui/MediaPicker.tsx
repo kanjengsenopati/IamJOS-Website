@@ -19,7 +19,7 @@ interface MediaPickerProps {
 export function MediaPicker({
   value,
   onChange,
-  label = 'Featured Image',
+  label = 'Gambar Unggulan',
   accept = 'image/*',
   compact = false,
   triggerLabel = 'Pilih dari Media',
@@ -84,9 +84,9 @@ export function MediaPicker({
     value?.thumbnails?.medium || resolveMediaUrl(value, '300') || value?.file_url || ''
 
   return (
-    <div className={compact ? 'inline-block' : 'space-y-2'}>
+    <div className={compact ? 'inline-block' : 'space-y-2.5'}>
       {!compact && (
-        <label className="block text-sm font-semibold text-slate-700">
+        <label className="block text-[11px] font-bold uppercase tracking-[-0.015em] text-slate-600">
           {label}
         </label>
       )}
@@ -130,10 +130,10 @@ export function MediaPicker({
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="flex h-32 w-32 flex-col items-center justify-center rounded-[24px] border border-dashed border-neutral-300 bg-neutral-50 text-neutral-500 hover:border-neutral-400 hover:bg-neutral-100 transition-all shadow-[0_8px_30px_rgb(0,0,0,0.04)]"
+          className="flex h-32 w-full flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 text-slate-600 hover:border-blue-500 hover:bg-blue-50/30 transition-all"
         >
-          <ImageIcon size={24} className="mb-2 text-slate-400" />
-          <Text.Caption className="font-semibold text-slate-500">Select Image</Text.Caption>
+          <ImageIcon size={22} className="mb-2 text-slate-500" />
+          <Text.Caption className="font-semibold text-slate-600">Pilih Gambar</Text.Caption>
         </button>
       )}
 
@@ -142,35 +142,35 @@ export function MediaPicker({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
           <div className="w-full max-w-4xl overflow-hidden rounded-[24px] bg-white shadow-xl flex flex-col max-h-[85vh]">
             {/* Modal Header */}
-            <div className="flex items-center justify-between border-b border-neutral-100 px-6 py-4">
-              <Text.H2>Select Media Asset</Text.H2>
+            <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+              <Text.H2>Pilih Aset Media</Text.H2>
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="rounded-lg p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-600"
+                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
               >
                 <X size={18} />
               </button>
             </div>
 
             {/* Modal Toolbar */}
-            <div className="flex flex-col gap-3 border-b border-neutral-50 bg-neutral-50/50 px-6 py-3 sm:flex-row sm:items-center justify-between">
+            <div className="flex flex-col gap-3 border-b border-slate-100 bg-slate-50/70 px-6 py-3 sm:flex-row sm:items-center justify-between">
               {/* Search */}
               <div className="relative max-w-xs flex-1">
-                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
                 <input
                   type="search"
-                  placeholder="Search image filename…"
+                  placeholder="Cari nama file gambar…"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="w-full rounded-[24px] border border-neutral-200 bg-white py-1.5 pl-9 pr-4 text-xs focus:outline-none focus:ring-2 focus:ring-primary-500"
+                  className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-4 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
                 />
               </div>
 
               {/* Upload input in modal */}
-              <label className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-primary-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-primary-700 transition-colors">
+              <label className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-700 transition-colors">
                 <Upload size={14} />
-                <span>Upload New</span>
+                <span>Unggah Baru</span>
                 <input
                   type="file"
                   accept={accept}
