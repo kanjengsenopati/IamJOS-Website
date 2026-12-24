@@ -46,42 +46,33 @@ function MenuCard({
   onClick: () => void
   onDelete: () => void
 }) {
-  const getPositionIcon = (position: MenuPosition) => {
-    if (position === 'header') return '🎯'
-    if (position === 'footer') return '🦶'
-    if (position === 'sidebar') return '📝'
-    return '📋'
-  }
-
-  const getPositionColor = (position: MenuPosition) => {
-    if (position === 'header') return 'from-blue-400 to-blue-600'
-    if (position === 'footer') return 'from-green-400 to-green-600'
-    if (position === 'sidebar') return 'from-purple-400 to-purple-600'
-    return 'from-neutral-400 to-neutral-600'
-  }
-
   return (
     <button
       type="button"
       onClick={onClick}
       className={clsx(
-        'group w-full rounded-2xl border-2 p-4 text-left transition-all duration-300 hover:shadow-lg',
+        'group relative w-full border p-4 text-left transition-colors duration-150',
         isSelected
-          ? 'border-primary-500 bg-gradient-to-br from-primary-50 to-primary-100 shadow-md'
-          : 'border-neutral-200 bg-white hover:border-neutral-300 hover:shadow-sm',
+          ? 'border-[#101D35] border-l-[3px] bg-white shadow-[0_2px_10px_rgba(16,29,53,0.06)]'
+          : 'border-[#A7B5C4]/50 bg-white hover:border-[#3C7892]/70',
       )}
     >
       {/* Header */}
-      <div className="flex items-center justify-between mb-3">
-        <div className="flex items-center gap-2">
-          <div className={`h-8 w-8 rounded-lg bg-gradient-to-br ${getPositionColor(menu.position)} flex items-center justify-center text-sm`}>
-            {getPositionIcon(menu.position)}
+      <div className="flex items-center justify-between gap-2 mb-2.5">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div
+            className={clsx(
+              'flex h-8 w-8 shrink-0 items-center justify-center border',
+              isSelected
+                ? 'border-[#101D35] bg-[#101D35] text-[#F6F7F5]'
+                : 'border-[#A7B5C4]/50 bg-[#F6F7F5] text-[#101D35]',
+            )}
+          >
+            <Navigation size={14} />
           </div>
-          <div>
-            <h3 className="text-sm font-semibold text-neutral-900 truncate">
-              {menu.name}
-            </h3>
-          </div>
+          <h3 className="text-sm font-bold tracking-[-0.02em] text-[#101D35] truncate">
+            {menu.name}
+          </h3>
         </div>
         <button
           type="button"
@@ -89,26 +80,21 @@ function MenuCard({
             e.stopPropagation()
             onDelete()
           }}
-          className="rounded-lg p-1.5 text-neutral-300 opacity-0 group-hover:opacity-100 hover:bg-red-50 hover:text-red-500 transition-all"
-          aria-label="Delete menu"
+          className="p-1.5 text-slate-500 opacity-0 group-hover:opacity-100 hover:bg-red-50 hover:text-red-600 transition-all shrink-0"
+          aria-label="Hapus menu"
         >
           <Trash2 size={14} />
         </button>
       </div>
 
       {/* Content */}
-      <div className="space-y-2">
+      <div className="flex items-center justify-between gap-2">
         <PositionBadge position={menu.position} />
-        <div className="flex items-center gap-2 text-xs text-neutral-500">
-          <Layers size={12} />
-          <span>{menu.items_count || 0} item{menu.items_count !== 1 ? 's' : ''}</span>
+        <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
+          <Layers size={12} className="text-slate-500" />
+          <span>{menu.items_count || 0} item</span>
         </div>
       </div>
-
-      {/* Selection indicator */}
-      {isSelected && (
-        <div className="absolute -inset-0.5 bg-gradient-to-r from-primary-400 to-primary-600 rounded-2xl opacity-75 -z-10"></div>
-      )}
     </button>
   )
 }
@@ -204,33 +190,33 @@ export default function MenusPage() {
     <div className="flex h-full flex-col">
       {/* Enhanced page header */}
       <div className="mb-6">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold text-neutral-900">Navigation Menus</h1>
-            <p className="mt-1 text-sm text-neutral-600">
-              Create and manage navigation menus for header, sidebar, and footer with drag & drop functionality
+            <h1 className="text-[22px] font-bold tracking-[-0.03em] text-[#101D35]">Menu Navigasi</h1>
+            <p className="mt-1 text-sm font-medium tracking-[-0.015em] text-slate-600">
+              Kelola struktur menu header, sidebar, dan footer dengan drag &amp; drop
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <div className="rounded-lg bg-neutral-100 px-3 py-2 text-xs font-medium text-neutral-600">
-              {menus.length} Menu{menus.length !== 1 ? 's' : ''}
+            <div className="border border-[#A7B5C4]/50 bg-white px-3 py-1.5 text-xs font-semibold tracking-[-0.015em] text-slate-700">
+              {menus.length} Menu
             </div>
           </div>
         </div>
       </div>
 
       {/* Two-column layout */}
-      <div className="flex flex-1 gap-8 overflow-hidden">
+      <div className="flex flex-1 flex-col lg:flex-row gap-6 overflow-hidden">
         {/* Left — menu list with enhanced layout */}
-        <div className="w-80 shrink-0 flex flex-col">
+        <div className="w-full lg:w-80 shrink-0 flex flex-col">
           {/* New menu button */}
           <button
             type="button"
             onClick={() => setShowNewForm(true)}
-            className="mb-4 flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-primary-300 bg-primary-50 px-4 py-3 text-sm font-medium text-primary-700 hover:border-primary-400 hover:bg-primary-100 transition-all duration-200"
+            className="mb-4 flex items-center justify-center gap-2 border border-dashed border-[#101D35]/40 bg-white px-4 py-3 text-sm font-semibold tracking-[-0.015em] text-[#101D35] hover:border-[#101D35] hover:bg-[#101D35] hover:text-white transition-colors"
           >
             <Plus size={16} />
-            Create New Menu
+            Buat Menu Baru
           </button>
 
           {/* Inline create form */}

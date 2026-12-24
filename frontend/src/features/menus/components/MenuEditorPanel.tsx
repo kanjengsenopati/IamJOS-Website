@@ -237,31 +237,32 @@ export function MenuEditorPanel({ menu }: Props) {
         </div>
 
         {/* Enhanced position assignment */}
-        <div className="flex items-center gap-3">
-          <span className="text-sm font-medium text-neutral-700">Position:</span>
-          <div className="flex gap-2">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="text-[11px] font-bold uppercase tracking-[-0.015em] text-slate-600">
+            Posisi:
+          </span>
+          <div className="flex flex-wrap gap-2">
             {(['header', 'sidebar', 'footer', 'none'] as const).map((pos) => {
               const active = pos === 'none' ? menu.position === null : menu.position === pos
-              const icons = {
-                header: '🎯',
-                sidebar: '📝',
-                footer: '🦶',
-                none: '📋'
+              const labels: Record<typeof pos, string> = {
+                header: 'Header',
+                sidebar: 'Sidebar',
+                footer: 'Footer',
+                none: 'Tidak Ditentukan',
               }
-              
+
               return (
                 <button
                   key={pos}
                   type="button"
                   onClick={() => assignPosition.mutate({ menuId: menu.id, position: pos })}
-                  className={`rounded-xl border px-4 py-2.5 text-sm font-medium transition-all duration-200 ${
+                  className={`border px-3.5 py-2 text-xs font-semibold tracking-[-0.015em] transition-colors ${
                     active
-                      ? 'border-primary-500 bg-primary-500 text-white shadow-lg shadow-primary-500/25'
-                      : 'border-neutral-200 bg-white text-neutral-600 hover:border-primary-300 hover:text-primary-600 hover:shadow-sm'
+                      ? 'border-[#101D35] bg-[#101D35] text-[#F6F7F5]'
+                      : 'border-[#A7B5C4]/60 bg-white text-slate-700 hover:border-[#101D35] hover:text-[#101D35]'
                   }`}
                 >
-                  <span className="mr-2">{icons[pos]}</span>
-                  {pos === 'none' ? 'None' : pos.charAt(0).toUpperCase() + pos.slice(1)}
+                  {labels[pos]}
                 </button>
               )
             })}
@@ -296,9 +297,9 @@ export function MenuEditorPanel({ menu }: Props) {
         ) : (
           <div className="flex flex-col h-full">
             <div className="mb-4 flex items-center gap-2">
-              <GripVertical size={14} className="text-neutral-400" />
-              <span className="text-xs font-medium text-neutral-500 uppercase tracking-wider">
-                Drag to reorder • {topLevelItems.length} items
+              <GripVertical size={14} className="text-slate-500" />
+              <span className="text-[11px] font-bold uppercase tracking-[-0.015em] text-slate-600">
+                Seret untuk mengurutkan &bull; {topLevelItems.length} item
               </span>
             </div>
             
@@ -328,14 +329,14 @@ export function MenuEditorPanel({ menu }: Props) {
       </div>
 
       {/* Enhanced add item button */}
-      <div className="mt-6 border-t border-neutral-100 pt-4">
+      <div className="mt-6 border-t border-[#A7B5C4]/30 pt-4">
         <button
           type="button"
           onClick={() => setItemModal({ open: true, item: null })}
-          className="w-full flex items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-primary-300 bg-gradient-to-br from-primary-50 to-primary-100 px-6 py-4 text-sm font-medium text-primary-700 hover:border-primary-400 hover:from-primary-100 hover:to-primary-200 transition-all duration-200"
+          className="w-full flex items-center justify-center gap-2 border border-dashed border-[#101D35]/40 bg-[#F6F7F5] px-6 py-3.5 text-sm font-semibold tracking-[-0.015em] text-[#101D35] hover:border-[#101D35] hover:bg-[#101D35] hover:text-white transition-colors"
         >
           <Plus size={16} />
-          Add Menu Item
+          Tambah Item Menu
         </button>
       </div>
 

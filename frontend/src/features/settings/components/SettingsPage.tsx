@@ -89,7 +89,7 @@ function GeneralSettingsTab() {
   }
 
   return (
-    <div className="min-h-full bg-slate-50 px-1 py-2">
+    <div className="min-h-full bg-transparent px-1 py-2">
       <form onSubmit={handleSubmit} className="mx-auto max-w-4xl space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -621,10 +621,10 @@ export default function SettingsPage() {
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => handleTabChange(tab.id)}
-                  className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-semibold tracking-[-0.015em] transition-colors ${
+                  className={`inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold tracking-[-0.015em] transition-colors ${
                     isActive
-                      ? 'bg-blue-600 text-white shadow-sm'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                      ? 'bg-[#101D35] text-[#F6F7F5]'
+                      : 'text-slate-600 hover:bg-[#F6F7F5] hover:text-[#101D35]'
                   }`}
                 >
                   <Icon size={16} className="shrink-0" />

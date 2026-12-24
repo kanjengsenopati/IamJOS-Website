@@ -27,16 +27,20 @@
 }
 
 @layer components {
+  .card {
+    @apply bg-white rounded-[2px] p-6 border border-[#A7B5C4]/50 shadow-[0_2px_10px_rgba(16,29,53,0.04)];
+  }
+
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center gap-2 rounded-[2px] px-4 py-2 text-sm font-semibold tracking-[-0.015em] transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3C7892] focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .btn-primary {
-    @apply btn bg-primary-600 text-white hover:bg-primary-700 active:bg-primary-800;
+    @apply btn bg-[#101D35] text-[#F6F7F5] hover:bg-[#3C7892] active:bg-[#0B1528];
   }
 
   .btn-secondary {
-    @apply btn bg-neutral-100 text-neutral-700 hover:bg-neutral-200 active:bg-neutral-300;
+    @apply btn bg-white border border-[#A7B5C4]/60 text-[#101D35] hover:bg-[#F6F7F5] active:bg-slate-100;
   }
 
   .btn-danger {
@@ -44,15 +48,11 @@
   }
 
   .btn-ghost {
-    @apply btn bg-transparent text-neutral-600 hover:bg-neutral-100;
-  }
-
-  .card {
-    @apply bg-white rounded-[24px] p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)];
+    @apply btn bg-transparent text-slate-700 hover:bg-slate-100;
   }
 
   .input {
-    @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium tracking-[-0.015em] text-slate-800 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all duration-150;
+    @apply w-full rounded-[2px] border border-[#A7B5C4]/60 bg-white px-3.5 py-2.5 text-sm font-medium tracking-[-0.015em] text-[#101D35] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#3C7892] focus:border-[#3C7892] transition-all duration-150;
   }
 
   .label {
@@ -542,4 +542,30 @@
   font-weight: 500;
   line-height: 1.5;
   color: #475569;
+}
+
+/* Admin Panel Global Sharp Architectural Firm Theme (0px / 2px tegas) */
+.admin-sharp-theme [class*="rounded-lg"],
+.admin-sharp-theme [class*="rounded-xl"],
+.admin-sharp-theme [class*="rounded-2xl"],
+.admin-sharp-theme [class*="rounded-3xl"],
+.admin-sharp-theme [class*="rounded-[24px]"],
+.admin-sharp-theme [class*="rounded-[20px]"],
+.admin-sharp-theme [class*="rounded-t-3xl"],
+.admin-sharp-theme [class*="rounded-md"],
+.admin-sharp-theme button:not([role="switch"]),
+.admin-sharp-theme input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.admin-sharp-theme select,
+.admin-sharp-theme textarea {
+  border-radius: 2px !important;
+}
+
+.admin-sharp-theme .rounded-full:not([role="switch"]):not(.animate-spin):not([class*="h-1"]):not([class*="h-2"]):not([class*="h-4"]):not([class*="h-5"]):not([class*="h-6"]) {
+  border-radius: 2px !important;
+}
+
+/* Subtle architectural border for white cards inside Admin Panel */
+.admin-sharp-theme .bg-white.shadow-\[0_8px_30px_rgb\(0\,0\,0\,0\.04\)\] {
+  border: 1px solid rgba(167, 181, 196, 0.5);
+  box-shadow: 0 2px 10px rgba(16, 29, 53, 0.04);
 }

@@ -10,7 +10,7 @@ export default function AdminLayout() {
   const location = useLocation()
 
   return (
-    <div className="fixed inset-0 flex h-[100dvh] w-screen overflow-hidden bg-[#F6F7F5] text-[#101D35] antialiased">
+    <div className="admin-sharp-theme fixed inset-0 flex h-[100dvh] w-screen overflow-hidden bg-[#F6F7F5] text-[#101D35] antialiased">
       {/* Skip to main content (accessibility) */}
       <a
         href="#main-content"
