@@ -6,15 +6,13 @@ import {
   LayoutDashboard,
   Blocks,
   Sparkles,
-  Eye,
-  RotateCcw,
   Globe,
   Plus,
   Trash2,
 } from 'lucide-react'
 import { format } from 'date-fns'
 import { useHomepageConfig, useHomepageMutation } from '../hooks/useHomepage'
-import { HeroSection, HERO_VISUAL_DEFAULTS } from './HeroSection'
+import { HERO_VISUAL_DEFAULTS } from './HeroSection'
 import { HomepageSectionsEditor } from './HomepageSectionsEditor'
 import { NEWS_LAYOUT_OPTIONS } from '@/features/posts/components/NewsLayoutRenderer'
 import { ImageUploader } from '@/shared/components/ui/ImageUploader'
@@ -128,7 +126,6 @@ export default function HomepagePage() {
   const [editLang, setEditLang] = useState<AppLang>('id')
   const [form, setForm] = useState<Partial<HomepageConfigData>>({})
   const [builderLayout, setBuilderLayout] = useState<PageBuilderLayout | null>(null)
-  const [animReplayKey, setAnimReplayKey] = useState(0)
 
   const { data, isLoading } = useHomepageConfig()
   const mutation = useHomepageMutation()
@@ -345,34 +342,6 @@ export default function HomepagePage() {
                     </div>
                   </div>
 
-                  {/* Live Preview Mini (normal scroll, non-sticky) */}
-                  <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[-0.015em] text-slate-600">
-                          <Eye size={14} className="text-slate-500" />
-                          Live Preview Hero ({editLang.toUpperCase()})
-                        </span>
-                        <span className="rounded-full bg-blue-600/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[-0.015em] text-blue-600">
-                          {HERO_ANIMATION_PRESETS.find(
-                            (a) =>
-                              a.id ===
-                              (form.hero_text_animation || HERO_VISUAL_DEFAULTS.hero_text_animation),
-                          )?.label ?? 'Editorial Fade-Up'}
-                        </span>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setAnimReplayKey((k) => k + 1)}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[12px] font-semibold tracking-[-0.015em] text-slate-700 hover:border-blue-600 hover:text-blue-600 transition-colors"
-                      >
-                        <RotateCcw size={13} />
-                        Putar Ulang Animasi
-                      </button>
-                    </div>
-                    <HeroSection config={form} lang={editLang} compact animationKey={animReplayKey} />
-                  </div>
-
                   {/* Pemilih 3 Preset Latar */}
                   <div className="space-y-2.5">
                     <label className="block text-[11px] font-bold uppercase tracking-[-0.015em] text-slate-600">
@@ -501,10 +470,7 @@ export default function HomepagePage() {
                             <button
                               key={sp.id}
                               type="button"
-                              onClick={() => {
-                                update('hero_text_animation_speed', sp.id)
-                                setAnimReplayKey((k) => k + 1)
-                              }}
+                              onClick={() => update('hero_text_animation_speed', sp.id)}
                               className={`rounded-lg px-2.5 py-1 text-[12px] font-semibold tracking-[-0.015em] transition-colors ${
                                 active
                                   ? 'bg-blue-600 text-white'
@@ -527,10 +493,7 @@ export default function HomepagePage() {
                           <button
                             key={anim.id}
                             type="button"
-                            onClick={() => {
-                              update('hero_text_animation', anim.id)
-                              setAnimReplayKey((k) => k + 1)
-                            }}
+                            onClick={() => update('hero_text_animation', anim.id)}
                             className={`rounded-xl border p-2.5 text-left transition-all ${
                               active
                                 ? 'border-blue-600 bg-blue-600/5 ring-1 ring-blue-600'

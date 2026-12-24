@@ -19,9 +19,9 @@ const SPEED_CONFIG: Record<
   HeroAnimationSpeed,
   { durationMs: number; wordStaggerMs: number; charMs: number }
 > = {
-  slow: { durationMs: 1050, wordStaggerMs: 115, charMs: 48 },
-  normal: { durationMs: 700, wordStaggerMs: 75, charMs: 30 },
-  fast: { durationMs: 420, wordStaggerMs: 45, charMs: 18 },
+  slow: { durationMs: 1150, wordStaggerMs: 135, charMs: 58 },
+  normal: { durationMs: 800, wordStaggerMs: 90, charMs: 36 },
+  fast: { durationMs: 480, wordStaggerMs: 55, charMs: 22 },
 }
 
 export const HERO_VISUAL_DEFAULTS = {
@@ -89,6 +89,22 @@ export function HeroSection({
   const sectionRef = useRef<HTMLElement | null>(null)
   const [typedLength, setTypedLength] = useState(0)
   const [viewportReplayKey, setViewportReplayKey] = useState(0)
+  const [mountAnimTick, setMountAnimTick] = useState(0)
+
+  // Guarantee initial paint completes before triggering entrance CSS animations
+  useEffect(() => {
+    if (textAnimation === 'none' || textAnimation === 'typewriter') return
+    let raf2 = 0
+    const raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        setMountAnimTick((t) => t + 1)
+      })
+    })
+    return () => {
+      window.cancelAnimationFrame(raf1)
+      if (raf2) window.cancelAnimationFrame(raf2)
+    }
+  }, [textAnimation, animationSpeed, lang, title])
 
   // Replay non-typewriter hero animations cleanly when public Hero re-enters viewport
   useEffect(() => {
@@ -113,7 +129,7 @@ export function HeroSection({
     return () => observer.disconnect()
   }, [compact, textAnimation])
 
-  // Smooth looping Academic Typewriter (independent of OS prefers-reduced-motion)
+  // Smooth looping Academic Typewriter (type -> pause -> erase -> retype)
   useEffect(() => {
     if (textAnimation !== 'typewriter' || !title) {
       setTypedLength(title.length)
@@ -121,43 +137,44 @@ export function HeroSection({
     }
 
     let cancelled = false
-    let intervalId: number | undefined
-    let pauseTimerId: number | undefined
-    let restartTimerId: number | undefined
+    let timerId: number | undefined
+    let current = 0
+    let direction: 'typing' | 'deleting' = 'typing'
 
-    const runCycle = () => {
+    setTypedLength(0)
+
+    const step = () => {
       if (cancelled) return
-      setTypedLength(0)
-      let idx = 0
-      intervalId = window.setInterval(() => {
-        if (cancelled) {
-          if (intervalId) window.clearInterval(intervalId)
-          return
+      if (direction === 'typing') {
+        current += 1
+        setTypedLength(current)
+        if (current >= title.length) {
+          direction = 'deleting'
+          timerId = window.setTimeout(step, 2400)
+        } else {
+          timerId = window.setTimeout(step, speed.charMs)
         }
-        idx += 1
-        setTypedLength(idx)
-        if (idx >= title.length) {
-          if (intervalId) window.clearInterval(intervalId)
-          pauseTimerId = window.setTimeout(() => {
-            if (cancelled) return
-            setTypedLength(0)
-            restartTimerId = window.setTimeout(runCycle, 320)
-          }, 2800)
+      } else {
+        current -= 1
+        setTypedLength(Math.max(0, current))
+        if (current <= 0) {
+          direction = 'typing'
+          timerId = window.setTimeout(step, 420)
+        } else {
+          timerId = window.setTimeout(step, Math.max(12, Math.round(speed.charMs * 0.45)))
         }
-      }, speed.charMs)
+      }
     }
 
-    runCycle()
+    timerId = window.setTimeout(step, 180)
 
     return () => {
       cancelled = true
-      if (intervalId) window.clearInterval(intervalId)
-      if (pauseTimerId) window.clearTimeout(pauseTimerId)
-      if (restartTimerId) window.clearTimeout(restartTimerId)
+      if (timerId) window.clearTimeout(timerId)
     }
   }, [textAnimation, speed.charMs, title, animationKey])
 
-  const animInstanceKey = `${textAnimation}-${animationSpeed}-${lang}-${animationKey}-${viewportReplayKey}`
+  const animInstanceKey = `${textAnimation}-${animationSpeed}-${lang}-${animationKey}-${viewportReplayKey}-${mountAnimTick}`
   const titleWords = title.split(/\s+/).filter(Boolean)
 
   const getAnimClass = (mode: 'fade_up' | 'blur_in') =>
@@ -166,6 +183,7 @@ export function HeroSection({
   const makeAnimStyle = (durMs: number, delayMs: number): CSSProperties =>
     ({
       '--iamjos-anim-dur': `${durMs}ms`,
+      animationDuration: `${durMs}ms`,
       animationDelay: `${delayMs}ms`,
     }) as CSSProperties
 
@@ -401,7 +419,22 @@ export function HeroSection({
               </p>
             )}
 
-            <div className={`${compact ? 'mt-5 gap-3' : 'mt-9 gap-4'} flex flex-wrap items-center`}>
+            <div
+              className={`${compact ? 'mt-5 gap-3' : 'mt-9 gap-4'} flex flex-wrap items-center ${
+                textAnimation !== 'none'
+                  ? getAnimClass(textAnimation === 'blur_in' ? 'blur_in' : 'fade_up')
+                  : ''
+              }`}
+              style={
+                textAnimation === 'word_reveal'
+                  ? makeAnimStyle(speed.durationMs, titleWords.length * speed.wordStaggerMs + 200)
+                  : textAnimation === 'typewriter'
+                    ? makeAnimStyle(speed.durationMs, 280)
+                    : textAnimation === 'fade_up' || textAnimation === 'blur_in'
+                      ? makeAnimStyle(speed.durationMs, 310)
+                      : undefined
+              }
+            >
               {ctaLabel && (
                 <a
                   href={compact ? undefined : ctaUrl}
@@ -439,11 +472,21 @@ export function HeroSection({
 
           {showFocusPanel && (
             <div
+              key={`panel-${animInstanceKey}`}
               className={`lg:col-span-4 rounded-xl border p-5 backdrop-blur-sm ${
                 isDark
                   ? 'border-[#A7B5C4]/30 bg-[#0B1528]/65'
                   : 'border-[#A7B5C4]/55 bg-white/85'
+              } ${
+                textAnimation !== 'none'
+                  ? getAnimClass(textAnimation === 'blur_in' ? 'blur_in' : 'fade_up')
+                  : ''
               }`}
+              style={
+                textAnimation !== 'none'
+                  ? makeAnimStyle(speed.durationMs, 360)
+                  : undefined
+              }
             >
               <div className="mb-3 flex items-center justify-between gap-2 min-w-0">
                 <p
