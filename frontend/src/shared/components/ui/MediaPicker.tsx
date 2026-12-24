@@ -12,9 +12,18 @@ interface MediaPickerProps {
   onChange: (media: any | null) => void
   label?: string
   accept?: string
+  compact?: boolean
+  triggerLabel?: string
 }
 
-export function MediaPicker({ value, onChange, label = "Featured Image", accept = "image/*" }: MediaPickerProps) {
+export function MediaPicker({
+  value,
+  onChange,
+  label = 'Featured Image',
+  accept = 'image/*',
+  compact = false,
+  triggerLabel = 'Pilih dari Media',
+}: MediaPickerProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState('')
@@ -74,12 +83,23 @@ export function MediaPicker({ value, onChange, label = "Featured Image", accept 
   const selectedPreviewUrl = value?.thumbnails?.medium || value?.file_url
 
   return (
-    <div className="space-y-2">
-      <label className="block text-sm font-semibold text-slate-700">
-        {label}
-      </label>
-      
-      {value ? (
+    <div className={compact ? 'inline-block' : 'space-y-2'}>
+      {!compact && (
+        <label className="block text-sm font-semibold text-slate-700">
+          {label}
+        </label>
+      )}
+
+      {compact ? (
+        <button
+          type="button"
+          onClick={() => setIsOpen(true)}
+          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold tracking-[-0.015em] text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors"
+        >
+          <ImageIcon size={15} className="text-slate-500" />
+          <span>{triggerLabel}</span>
+        </button>
+      ) : value ? (
         <div className="relative inline-block group">
           <img
             src={selectedPreviewUrl}

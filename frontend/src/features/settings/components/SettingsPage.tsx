@@ -1,13 +1,26 @@
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { Globe, Layout, Loader2, Save, Settings as SettingsIcon, ShieldAlert } from 'lucide-react'
+import { Globe, Image as ImageIcon, Layout, Loader2, Save, Settings as SettingsIcon, ShieldAlert, Trash2 } from 'lucide-react'
 import {
+  DEFAULT_FOOTER_PARTNERS,
   EMPTY_SITE_SETTINGS,
   settingsService,
+  type FooterPartnerItem,
   type SiteSettingsData,
 } from '../services/settingsService'
 import type { AppLang } from '@/i18n'
+import { MediaPicker } from '@/shared/components/ui/MediaPicker'
+import { resolveMediaUrl } from '@/shared/utils/mediaUrl'
+
+function normalizePartners(items?: FooterPartnerItem[]): FooterPartnerItem[] {
+  return [0, 1, 2, 3].map((idx) => ({
+    name: items?.[idx]?.name ?? DEFAULT_FOOTER_PARTNERS[idx].name,
+    logo_url: items?.[idx]?.logo_url ?? '',
+    link_url: items?.[idx]?.link_url ?? '',
+    enabled: items?.[idx]?.enabled ?? true,
+  }))
+}
 
 export default function SettingsPage() {
   const qc = useQueryClient()
@@ -20,7 +33,13 @@ export default function SettingsPage() {
   })
 
   useEffect(() => {
-    if (data) setForm({ ...EMPTY_SITE_SETTINGS, ...data })
+    if (data) {
+      setForm({
+        ...EMPTY_SITE_SETTINGS,
+        ...data,
+        footer_partners: normalizePartners(data.footer_partners),
+      })
+    }
   }, [data])
 
   const mutation = useMutation({
@@ -35,6 +54,14 @@ export default function SettingsPage() {
 
   const updateField = <K extends keyof SiteSettingsData>(key: K, val: SiteSettingsData[K]) =>
     setForm((prev) => ({ ...prev, [key]: val }))
+
+  const updatePartner = (index: number, patch: Partial<FooterPartnerItem>) => {
+    setForm((prev) => {
+      const next = normalizePartners(prev.footer_partners)
+      next[index] = { ...next[index], ...patch }
+      return { ...prev, footer_partners: next }
+    })
+  }
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -136,6 +163,62 @@ export default function SettingsPage() {
                 placeholder={editLang === 'id' ? 'Infrastruktur Penerbitan Ilmiah' : 'Scholarly Infrastructure'}
                 className="input"
               />
+            </div>
+          </div>
+
+          {/* Main Logo Website (Header & Footer) */}
+          <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2 min-w-0">
+              <label className="text-[11px] font-bold uppercase tracking-[-0.015em] text-slate-600 whitespace-nowrap truncate">
+                Main Logo Website (Header Top Kiri &amp; Footer Kiri)
+              </label>
+              <span className="shrink-0 text-[12px] font-medium tracking-[-0.015em] text-slate-600">
+                Kosong = fallback monogram {(form.site_name || 'IJ').slice(0, 2).toUpperCase()}
+              </span>
+            </div>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-[#101D35] p-2">
+                {form.site_logo_url ? (
+                  <img
+                    src={form.site_logo_url}
+                    alt={form.site_name || 'Site Logo'}
+                    className="max-h-full max-w-full object-contain"
+                  />
+                ) : (
+                  <span className="font-serif text-base font-semibold text-[#F6F7F5]">
+                    {(form.site_name || 'IJ').slice(0, 2).toUpperCase()}
+                  </span>
+                )}
+              </div>
+              <div className="flex-1 space-y-2 min-w-0">
+                <input
+                  type="text"
+                  value={form.site_logo_url}
+                  onChange={(e) => updateField('site_logo_url', e.target.value)}
+                  placeholder="https://... atau pilih dari Media Library"
+                  className="input"
+                />
+                <div className="flex flex-wrap items-center gap-2">
+                  <MediaPicker
+                    compact
+                    triggerLabel="Pilih / Upload Logo"
+                    onChange={(media) => {
+                      const url = resolveMediaUrl(media) || media?.file_url || ''
+                      if (url) updateField('site_logo_url', url)
+                    }}
+                  />
+                  {form.site_logo_url && (
+                    <button
+                      type="button"
+                      onClick={() => updateField('site_logo_url', '')}
+                      className="inline-flex items-center gap-1 rounded-xl border border-red-200 bg-white px-3 py-2 text-xs font-semibold tracking-[-0.015em] text-red-600 hover:bg-red-50 transition-colors"
+                    >
+                      <Trash2 size={14} />
+                      <span>Hapus Logo</span>
+                    </button>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
 
@@ -292,6 +375,137 @@ export default function SettingsPage() {
               }
               className="input"
             />
+          </div>
+        </div>
+
+        {/* 4 Logo Partners Footer */}
+        <div className="rounded-[24px] bg-white p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] space-y-5">
+          <div className="flex items-center justify-between gap-2 min-w-0">
+            <div className="flex items-center gap-2 min-w-0">
+              <ImageIcon size={18} className="text-slate-500 shrink-0" />
+              <h2
+                className="text-[16px] font-semibold tracking-[-0.025em] text-slate-800 whitespace-nowrap truncate"
+                title="Logo Partners Footer (4 Slot)"
+              >
+                Logo Partners Footer (4 Slot)
+              </h2>
+            </div>
+            <span className="shrink-0 rounded-full bg-emerald-600/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[-0.015em] text-emerald-600">
+              Sinkron Footer Kiri
+            </span>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-[11px] font-bold uppercase tracking-[-0.015em] text-slate-600">
+              Judul Seksi Partner ({editLang.toUpperCase()})
+            </label>
+            <input
+              type="text"
+              value={
+                editLang === 'id' ? form.footer_partners_title : form.footer_partners_title_en
+              }
+              onChange={(e) =>
+                updateField(
+                  editLang === 'id' ? 'footer_partners_title' : 'footer_partners_title_en',
+                  e.target.value,
+                )
+              }
+              placeholder={editLang === 'id' ? 'Mitra & Dukungan Ekosistem' : 'Ecosystem Partners'}
+              className="input"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {normalizePartners(form.footer_partners).map((partner, idx) => (
+              <div
+                key={idx}
+                className="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4 space-y-3"
+              >
+                <div className="flex items-center justify-between gap-2 min-w-0">
+                  <span className="text-[11px] font-bold uppercase tracking-[-0.015em] text-slate-600 whitespace-nowrap truncate">
+                    Slot Partner #{idx + 1}
+                  </span>
+                  <label className="inline-flex items-center gap-2 cursor-pointer shrink-0">
+                    <span className="text-[12px] font-medium tracking-[-0.015em] text-slate-600">
+                      {partner.enabled ? 'Aktif' : 'Nonaktif'}
+                    </span>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={partner.enabled}
+                      onClick={() => updatePartner(idx, { enabled: !partner.enabled })}
+                      className={`relative h-5 w-9 rounded-full transition-colors ${
+                        partner.enabled ? 'bg-blue-600' : 'bg-slate-300'
+                      }`}
+                    >
+                      <span
+                        className={`absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform ${
+                          partner.enabled ? 'translate-x-4' : 'translate-x-0'
+                        }`}
+                      />
+                    </button>
+                  </label>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <div className="flex h-11 w-16 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-[#101D35] p-1.5">
+                    {partner.logo_url ? (
+                      <img
+                        src={partner.logo_url}
+                        alt={partner.name || `Partner ${idx + 1}`}
+                        className="max-h-full max-w-full object-contain"
+                      />
+                    ) : (
+                      <ImageIcon size={16} className="text-slate-500" />
+                    )}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <MediaPicker
+                      compact
+                      triggerLabel="Pilih Media"
+                      onChange={(media) => {
+                        const url = resolveMediaUrl(media) || media?.file_url || ''
+                        if (url) updatePartner(idx, { logo_url: url })
+                      }}
+                    />
+                    {partner.logo_url && (
+                      <button
+                        type="button"
+                        onClick={() => updatePartner(idx, { logo_url: '' })}
+                        className="rounded-xl border border-red-200 bg-white p-2 text-red-600 hover:bg-red-50 transition-colors"
+                        title="Hapus Logo Partner"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <input
+                    type="text"
+                    value={partner.name}
+                    onChange={(e) => updatePartner(idx, { name: e.target.value })}
+                    placeholder={`Nama Partner ${idx + 1} (untuk tooltip/alt)`}
+                    className="input"
+                  />
+                  <input
+                    type="text"
+                    value={partner.logo_url}
+                    onChange={(e) => updatePartner(idx, { logo_url: e.target.value })}
+                    placeholder="URL Logo Partner (atau pilih Media)"
+                    className="input"
+                  />
+                  <input
+                    type="text"
+                    value={partner.link_url}
+                    onChange={(e) => updatePartner(idx, { link_url: e.target.value })}
+                    placeholder="URL Tautan Partner (opsional, https://...)"
+                    className="input"
+                  />
+                </div>
+              </div>
+            ))}
           </div>
         </div>
 

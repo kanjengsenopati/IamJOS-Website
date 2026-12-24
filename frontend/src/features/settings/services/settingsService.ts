@@ -1,8 +1,16 @@
 import { apiClient, publicApiClient } from '@/api/client'
 import { ENDPOINTS } from '@/api/endpoints'
 
+export interface FooterPartnerItem {
+  name: string
+  logo_url: string
+  link_url: string
+  enabled: boolean
+}
+
 export interface SiteSettingsData {
   site_name: string
+  site_logo_url: string
   site_tagline: string
   site_tagline_en: string
   site_description: string
@@ -22,11 +30,22 @@ export interface SiteSettingsData {
   footer_publications_title_en: string
   footer_disclaimer: string
   footer_disclaimer_en: string
+  footer_partners_title: string
+  footer_partners_title_en: string
+  footer_partners: FooterPartnerItem[]
   updated_at?: string | null
 }
 
+export const DEFAULT_FOOTER_PARTNERS: FooterPartnerItem[] = [
+  { name: '', logo_url: '', link_url: '', enabled: true },
+  { name: '', logo_url: '', link_url: '', enabled: true },
+  { name: '', logo_url: '', link_url: '', enabled: true },
+  { name: '', logo_url: '', link_url: '', enabled: true },
+]
+
 export const EMPTY_SITE_SETTINGS: SiteSettingsData = {
   site_name: '',
+  site_logo_url: '',
   site_tagline: '',
   site_tagline_en: '',
   site_description: '',
@@ -46,6 +65,9 @@ export const EMPTY_SITE_SETTINGS: SiteSettingsData = {
   footer_publications_title_en: '',
   footer_disclaimer: '',
   footer_disclaimer_en: '',
+  footer_partners_title: '',
+  footer_partners_title_en: '',
+  footer_partners: DEFAULT_FOOTER_PARTNERS,
 }
 
 export const settingsService = {

@@ -143,11 +143,19 @@ export function PublicHeader() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-5">
         {/* Brand Identity */}
         <Link to="/" className="flex items-center gap-3 text-[#101D35] shrink-0">
-          <div className="flex h-8 w-8 items-center justify-center border border-[#101D35] bg-[#101D35]">
-            <span className="font-serif text-sm font-semibold tracking-[-0.02em] text-[#F6F7F5]">
-              {(siteName || 'IJ').slice(0, 2).toUpperCase()}
-            </span>
-          </div>
+          {siteSettings?.site_logo_url ? (
+            <img
+              src={siteSettings.site_logo_url}
+              alt={siteName || 'IamJOS'}
+              className="h-8 w-8 rounded-lg object-contain border border-[#101D35]/15 bg-[#101D35] p-1"
+            />
+          ) : (
+            <div className="flex h-8 w-8 items-center justify-center border border-[#101D35] bg-[#101D35]">
+              <span className="font-serif text-sm font-semibold tracking-[-0.02em] text-[#F6F7F5]">
+                {(siteName || 'IJ').slice(0, 2).toUpperCase()}
+              </span>
+            </div>
+          )}
           <div className="flex flex-col leading-none">
             <span className="text-[15px] font-bold tracking-[-0.025em] text-[#101D35]">
               {siteName}
