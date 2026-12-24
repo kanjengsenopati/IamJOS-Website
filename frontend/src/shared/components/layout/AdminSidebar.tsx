@@ -9,9 +9,7 @@ import {
   Tag,
   FolderOpen,
   Settings,
-  Home,
   X,
-  Navigation,
   HelpCircle,
   Inbox,
   BookOpen,
@@ -93,26 +91,13 @@ export function AdminSidebar({ open, onClose }: AdminSidebarProps) {
           },
         ]
       : []),
-    ...(isAdmin
-      ? [
-          {
-            title: 'Tampilan & Navigasi',
-            items: [
-              { label: 'Beranda', to: '/admin/homepage', icon: Home },
-              { label: 'Menu Navigasi', to: '/admin/menus', icon: Navigation },
-            ],
-          },
-        ]
-      : []),
     ...(isAdmin || isSuperAdmin
       ? [
           {
             title: 'Sistem & Akses',
             items: [
               ...(isAdmin ? [{ label: 'Pengguna', to: '/admin/users', icon: Users }] : []),
-              ...(isSuperAdmin
-                ? [{ label: 'Pengaturan', to: '/admin/settings', icon: Settings }]
-                : []),
+              ...(isAdmin ? [{ label: 'Pengaturan', to: '/admin/settings', icon: Settings }] : []),
             ],
           },
         ]

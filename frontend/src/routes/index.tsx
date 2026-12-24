@@ -23,8 +23,6 @@ const UsersPage = lazy(() => import('@/features/users/components/UsersPage'))
 const CategoriesPage = lazy(() => import('@/features/taxonomy/components/CategoriesPage'))
 const TagsPage = lazy(() => import('@/features/taxonomy/components/TagsPage'))
 const SettingsPage = lazy(() => import('@/features/settings/components/SettingsPage'))
-const HomepagePage = lazy(() => import('@/features/homepage/components/HomepagePage'))
-const MenusPage = lazy(() => import('@/features/menus/components/MenusPage'))
 const FaqsPage = lazy(() => import('@/features/faqs/components/FaqsPage'))
 const DemoRequestsPage = lazy(() => import('@/features/demo-requests/components/DemoRequestsPage'))
 const AdminVersionsPage = lazy(() => import('@/features/docs/components/AdminVersionsPage'))
@@ -105,8 +103,8 @@ export function AppRoutes() {
           <Route path="categories" element={<CategoriesPage />} />
           <Route path="tags" element={<TagsPage />} />
           <Route path="settings" element={<SettingsPage />} />
-          <Route path="homepage" element={<HomepagePage />} />
-          <Route path="menus" element={<MenusPage />} />
+          <Route path="homepage" element={<Navigate to="/admin/settings?tab=beranda" replace />} />
+          <Route path="menus" element={<Navigate to="/admin/settings?tab=navigasi" replace />} />
         </Route>
 
         {/* Public routes */}

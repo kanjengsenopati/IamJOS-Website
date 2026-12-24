@@ -1,7 +1,19 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { Globe, Image as ImageIcon, Layout, Loader2, Save, Settings as SettingsIcon, ShieldAlert, Trash2 } from 'lucide-react'
+import {
+  Globe,
+  Home,
+  Image as ImageIcon,
+  Layout,
+  Loader2,
+  Navigation,
+  Save,
+  Settings as SettingsIcon,
+  ShieldAlert,
+  Trash2,
+} from 'lucide-react'
 import {
   DEFAULT_FOOTER_PARTNERS,
   EMPTY_SITE_SETTINGS,
@@ -12,6 +24,14 @@ import {
 import type { AppLang } from '@/i18n'
 import { MediaPicker } from '@/shared/components/ui/MediaPicker'
 import { resolveMediaUrl } from '@/shared/utils/mediaUrl'
+import { LoadingSpinner } from '@/shared/components/ui/LoadingSpinner'
+import { useAuthStore } from '@/store/authStore'
+import { getPrimaryRole } from '@/shared/types'
+
+const HomepagePage = lazy(() => import('@/features/homepage/components/HomepagePage'))
+const MenusPage = lazy(() => import('@/features/menus/components/MenusPage'))
+
+type SettingsTab = 'umum' | 'beranda' | 'navigasi'
 
 function normalizePartners(items?: FooterPartnerItem[]): FooterPartnerItem[] {
   return [0, 1, 2, 3].map((idx) => ({
@@ -22,7 +42,7 @@ function normalizePartners(items?: FooterPartnerItem[]): FooterPartnerItem[] {
   }))
 }
 
-export default function SettingsPage() {
+function GeneralSettingsTab() {
   const qc = useQueryClient()
   const [editLang, setEditLang] = useState<AppLang>('id')
   const [form, setForm] = useState<SiteSettingsData>(EMPTY_SITE_SETTINGS)
@@ -69,7 +89,7 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="min-h-full bg-slate-50 px-5 py-6">
+    <div className="min-h-full bg-slate-50 px-1 py-2">
       <form onSubmit={handleSubmit} className="mx-auto max-w-4xl space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -559,6 +579,78 @@ export default function SettingsPage() {
           </div>
         </div>
       </form>
+    </div>
+  )
+}
+
+export default function SettingsPage() {
+  const { user } = useAuthStore()
+  const primaryRole = user ? getPrimaryRole(user) : null
+  const isSuperAdmin = primaryRole === 'super_admin'
+
+  const [searchParams, setSearchParams] = useSearchParams()
+  const rawTab = searchParams.get('tab') as SettingsTab | null
+
+  const availableTabs: { id: SettingsTab; label: string; icon: React.ElementType }[] = [
+    ...(isSuperAdmin ? [{ id: 'umum' as const, label: 'Umum', icon: SettingsIcon }] : []),
+    { id: 'beranda', label: 'Beranda', icon: Home },
+    { id: 'navigasi', label: 'Navigasi', icon: Navigation },
+  ]
+
+  const defaultTab: SettingsTab = isSuperAdmin ? 'umum' : 'beranda'
+  const activeTab: SettingsTab =
+    rawTab && availableTabs.some((t) => t.id === rawTab) ? rawTab : defaultTab
+
+  const handleTabChange = (tab: SettingsTab) => {
+    setSearchParams({ tab }, { replace: true })
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Unified Settings Tab Bar */}
+      <div className="mx-auto max-w-7xl">
+        <div className="rounded-[24px] bg-white p-2 shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Tab Pengaturan">
+            {availableTabs.map((tab) => {
+              const Icon = tab.icon
+              const isActive = activeTab === tab.id
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => handleTabChange(tab.id)}
+                  className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-semibold tracking-[-0.015em] transition-colors ${
+                    isActive
+                      ? 'bg-blue-600 text-white shadow-sm'
+                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                  }`}
+                >
+                  <Icon size={16} className="shrink-0" />
+                  <span>{tab.label}</span>
+                </button>
+              )
+            })}
+          </div>
+          <span className="hidden sm:inline-flex items-center rounded-full bg-emerald-600/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[-0.015em] text-emerald-600 mr-2">
+            Pusat Pengaturan Situs
+          </span>
+        </div>
+      </div>
+
+      {/* Active Tab Content */}
+      <Suspense
+        fallback={
+          <div className="flex min-h-[40vh] items-center justify-center">
+            <LoadingSpinner size="lg" />
+          </div>
+        }
+      >
+        {activeTab === 'umum' && isSuperAdmin && <GeneralSettingsTab />}
+        {activeTab === 'beranda' && <HomepagePage />}
+        {activeTab === 'navigasi' && <MenusPage />}
+      </Suspense>
     </div>
   )
 }
