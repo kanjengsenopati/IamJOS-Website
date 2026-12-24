@@ -283,6 +283,8 @@
   will-change: opacity, transform;
 }
 
+.iamjos-reveal[data-revealed="true"],
+.iamjos-reveal-slide[data-revealed="true"],
 .iamjos-reveal-visible {
   opacity: 1;
   transform: translate3d(0, 0, 0);

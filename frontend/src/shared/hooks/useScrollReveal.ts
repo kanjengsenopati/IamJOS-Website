@@ -2,7 +2,9 @@ import { useEffect } from 'react'
 
 /**
  * Observes all `.iamjos-reveal` and `.iamjos-reveal-slide` elements inside `containerRef`
- * and adds `.iamjos-reveal-visible` once they enter the viewport.
+ * and sets `data-revealed="true"` once they enter the viewport.
+ * Using a data attribute instead of classList prevents React re-renders with dynamic
+ * `className` props (such as FAQ accordions) from ever wiping out the revealed state.
  */
 export function useScrollReveal(
   containerRef: React.RefObject<HTMLElement | null>,
@@ -14,23 +16,27 @@ export function useScrollReveal(
 
     const targets = Array.from(
       root.querySelectorAll<HTMLElement>('.iamjos-reveal, .iamjos-reveal-slide'),
-    )
+    ).filter((el) => el.getAttribute('data-revealed') !== 'true')
     if (targets.length === 0) return
 
+    const markRevealed = (el: Element) => {
+      el.setAttribute('data-revealed', 'true')
+      el.classList.add('iamjos-reveal-visible')
+    }
+
     if (typeof IntersectionObserver === 'undefined') {
-      targets.forEach((el) => el.classList.add('iamjos-reveal-visible'))
+      targets.forEach(markRevealed)
       return
     }
 
-    let rafId = 0
+    const rafIds: number[] = []
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             const el = entry.target
-            rafId = window.requestAnimationFrame(() => {
-              el.classList.add('iamjos-reveal-visible')
-            })
+            const id = window.requestAnimationFrame(() => markRevealed(el))
+            rafIds.push(id)
             observer.unobserve(el)
           }
         })
@@ -40,7 +46,7 @@ export function useScrollReveal(
 
     targets.forEach((el) => observer.observe(el))
     return () => {
-      if (rafId) window.cancelAnimationFrame(rafId)
+      rafIds.forEach((id) => window.cancelAnimationFrame(id))
       observer.disconnect()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

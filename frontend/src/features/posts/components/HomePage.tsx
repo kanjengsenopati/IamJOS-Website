@@ -715,50 +715,54 @@ export default function HomePage() {
                       return (
                         <div
                           key={faq.id}
-                          className={`iamjos-reveal border bg-white transition-all duration-300 ${
-                            isOpen
-                              ? 'border-[#3C7892] shadow-[0_12px_28px_-10px_rgba(16,29,53,0.12)]'
-                              : 'border-[#A7B5C4]/45 shadow-[0_2px_10px_rgba(16,29,53,0.03)] hover:border-[#3C7892]/60'
-                          }`}
+                          className="iamjos-reveal"
                           style={{ transitionDelay: `${(idx % 5) * 55}ms` }}
                         >
-                          <button
-                            type="button"
-                            onClick={() => setOpenFaqId(isOpen ? null : faq.id)}
-                            aria-expanded={isOpen}
-                            aria-controls={panelId}
-                            className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-[#F6F7F5]/60"
-                          >
-                            <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                              <span
-                                className={`inline-flex h-7 w-7 shrink-0 items-center justify-center border font-serif text-xs font-semibold tabular-nums transition-colors duration-200 ${
-                                  isOpen
-                                    ? 'border-[#101D35] bg-[#101D35] text-[#F6F7F5]'
-                                    : 'border-[#3C7892]/40 bg-[#3C7892]/10 text-[#3C7892]'
-                                }`}
-                              >
-                                {num}
-                              </span>
-                              <span className="text-sm sm:text-base font-semibold leading-snug tracking-[-0.02em] text-[#101D35]">
-                                {pickLocalized(lang, faq.question, faq.question_en)}
-                              </span>
-                            </div>
-                            <ChevronDown
-                              className={`h-4 w-4 shrink-0 text-[#3C7892] transition-transform duration-300 ${
-                                isOpen ? 'rotate-180 text-[#101D35]' : ''
-                              }`}
-                            />
-                          </button>
-
                           <div
-                            id={panelId}
-                            className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
-                              isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                            className={`border bg-white transition-[border-color,box-shadow] duration-200 ${
+                              isOpen
+                                ? 'border-[#3C7892] shadow-[0_12px_28px_-10px_rgba(16,29,53,0.12)]'
+                                : 'border-[#A7B5C4]/45 shadow-[0_2px_10px_rgba(16,29,53,0.03)] hover:border-[#3C7892]/60'
                             }`}
                           >
-                            <div className="overflow-hidden">
-                              <div className="border-t border-[#A7B5C4]/25 px-5 py-4 pl-[3.75rem] text-sm leading-relaxed tracking-[-0.015em] text-slate-700">
-                                {pickLocalized(lang, faq.answer, faq.answer_en)}
+                            <button
+                              type="button"
+                              onClick={() => setOpenFaqId(isOpen ? null : faq.id)}
+                              aria-expanded={isOpen}
+                              aria-controls={panelId}
+                              className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-[#F6F7F5]/60"
+                            >
+                              <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                                <span
+                                  className={`inline-flex h-7 w-7 shrink-0 items-center justify-center border font-serif text-xs font-semibold tabular-nums transition-colors duration-200 ${
+                                    isOpen
+                                      ? 'border-[#101D35] bg-[#101D35] text-[#F6F7F5]'
+                                      : 'border-[#3C7892]/40 bg-[#3C7892]/10 text-[#3C7892]'
+                                  }`}
+                                >
+                                  {num}
+                                </span>
+                                <span className="text-sm sm:text-base font-semibold leading-snug tracking-[-0.02em] text-[#101D35]">
+                                  {pickLocalized(lang, faq.question, faq.question_en)}
+                                </span>
+                              </div>
+                              <ChevronDown
+                                className={`h-4 w-4 shrink-0 text-[#3C7892] transition-transform duration-300 ${
+                                  isOpen ? 'rotate-180 text-[#101D35]' : ''
+                                }`}
+                              />
+                            </button>
+
+                            <div
+                              id={panelId}
+                              className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
+                                isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                              }`}
+                            >
+                              <div className="overflow-hidden">
+                                <div className="border-t border-[#A7B5C4]/25 px-5 py-4 pl-[3.75rem] text-sm leading-relaxed tracking-[-0.015em] text-slate-700">
+                                  {pickLocalized(lang, faq.answer, faq.answer_en)}
+                                </div>
                               </div>
                             </div>
                           </div>
