@@ -345,8 +345,8 @@ export default function HomepagePage() {
                     </div>
                   </div>
 
-                  {/* Sticky Live Preview Mini */}
-                  <div className="sticky top-0 z-20 -mx-6 px-6 pt-3 pb-4 bg-white/95 backdrop-blur-md border-b border-slate-100 space-y-2">
+                  {/* Live Preview Mini (normal scroll, non-sticky) */}
+                  <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[-0.015em] text-slate-600">
